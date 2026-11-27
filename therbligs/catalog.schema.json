@@ -153,6 +153,12 @@
           "minItems": 1,
           "uniqueItems": true
         },
+        "information_evidence": {
+          "type": "array",
+          "items": {"$ref": "#/$defs/PrimaryEvidence"},
+          "minItems": 1,
+          "uniqueItems": true
+        },
         "information_alternatives": {
           "type": "array",
           "items": {
@@ -174,8 +180,9 @@
                 "minLength": 1
               },
               "validation_status": {
-                "const": "NEEDS_VALIDATION"
-              }
+                "$ref": "#/$defs/EvidenceValidationStatus"
+              },
+              "validation_record_ref": {"$ref": "#/$defs/ValidationRecordRef"}
             },
             "required": [
               "preferred",
@@ -183,6 +190,7 @@
               "evidence_profile",
               "validation_status"
             ],
+            "allOf": [{"$ref": "#/$defs/RequireValidationRecord"}],
             "additionalProperties": false
           }
         },
@@ -228,6 +236,7 @@
               },
               "uniqueItems": true
             },
+              "active_s0_profile": {"type": "string", "minLength": 1},
             "composition_options": {
               "type": "array",
               "items": {
@@ -592,6 +601,66 @@
         "$ref": "#/$defs/TrackId"
       },
       "uniqueItems": true
+    },
+    "EvidenceValidationStatus": {
+      "enum": ["DATASHEET_DECLARED", "NEEDS_VALIDATION", "VALIDATED"]
+    },
+    "ValidationRecordRef": {"type": "string", "minLength": 1, "pattern": "^[^\\s]+$"},
+    "RequireValidationRecord": {
+      "if": {"required": ["validation_status"], "properties": {"validation_status": {"const": "VALIDATED"}}},
+      "then": {"required": ["validation_record_ref"]}
+    },
+    "PrimaryEvidence": {
+      "type": "object",
+      "properties": {
+        "kind": {"$ref": "#/$defs/InfoCode"},
+        "evidence_profile": {"type": "string", "minLength": 1},
+        "sensor_requirement": {
+          "type": "object",
+          "properties": {
+            "binding": {"const": "EACH_BOUND_RESOURCE"},
+            "resource_kind": {"enum": ["MANIPULATOR", "END_EFFECTOR", "TORSO", "SUPPORT", "SENSOR"]},
+            "information_kind": {"enum": ["VISUAL_SEMANTIC", "POSE", "FORCE_TACTILE", "PROPRIOCEPTION", "TASK_CONTEXT", "REFERENCE_STANDARD"]},
+            "measurement_method": {
+              "enum": ["DEDICATED_SENSOR", "ACTUATOR_CURRENT_PROXY", "MODEL_ESTIMATE", "UNSPECIFIED"]
+            },
+            "quantity": {"type": "string", "minLength": 1},
+            "channel_ids": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "uniqueItems": true},
+            "channel_axis_roles": {
+              "type": "object", "minProperties": 1,
+              "patternProperties": {"^[A-Za-z][A-Za-z0-9_.-]*$": {"type": "string", "minLength": 1}},
+              "additionalProperties": false
+            },
+            "raw_type": {"enum": ["INTEGER", "NUMBER"]},
+            "raw_range": {
+              "type": "object", "properties": {"min": {"type": "number"}, "max": {"type": "number"}},
+              "required": ["min", "max"], "additionalProperties": false
+            },
+            "units": {"type": "string", "minLength": 1},
+            "sensing_location": {"enum": ["CONTACT_SURFACE", "ACTUATOR_AXIAL", "JOINT_TORQUE", "UNSPECIFIED"]},
+            "contact_localization": {"type": "boolean"},
+            "available": {"const": true}
+          },
+          "required": ["binding", "resource_kind", "information_kind", "measurement_method", "quantity", "channel_ids", "raw_type", "raw_range", "units", "sensing_location", "contact_localization", "available"],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {"properties": {"sensing_location": {"enum": ["ACTUATOR_AXIAL", "JOINT_TORQUE"]}}},
+              "then": {"required": ["channel_axis_roles"]}
+            },
+            {
+              "if": {"properties": {"raw_type": {"const": "INTEGER"}}},
+              "then": {"properties": {"raw_range": {"properties": {"min": {"type": "integer"}, "max": {"type": "integer"}}}}}
+            }
+          ]
+        },
+        "validation_status": {"$ref": "#/$defs/EvidenceValidationStatus"},
+        "validation_record_ref": {"$ref": "#/$defs/ValidationRecordRef"},
+        "caveats": {"type": "array", "items": {"type": "string", "minLength": 1}, "uniqueItems": true}
+      },
+      "required": ["kind", "evidence_profile", "sensor_requirement", "validation_status", "caveats"],
+      "allOf": [{"$ref": "#/$defs/RequireValidationRecord"}],
+      "additionalProperties": false
     },
     "Contact": {
       "type": "object",

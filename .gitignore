@@ -18,3 +18,6 @@ htmlcov/
 build/
 dist/
 *.egg-info/
+
+# Local planning notes (not versioned)
+.claude/plan/

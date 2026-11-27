@@ -1,6 +1,6 @@
 # 机读事实源。具体变体按 when 绑定侧别和可选轨，同一轨的候选访问不同时生效。
 catalog_revision: "0.1.0"
-body_profile: g1-inspire@1
+body_profile: g1-inspire@2
 global_modes: {"continuous": ["BALANCE"], "on_protection": ["PROTECTIVE"]}
 rows:
   - code: SH
@@ -90,6 +90,30 @@ rows:
     layers: {"primary": ["S1"], "secondary": ["S0", "MON"]}
     information: ["V", "G", "F", "P", "T"]
     information_optional: []
+    information_evidence: &hand_force_evidence
+      - kind: F
+        evidence_profile: "hand-actuator-axial-force@1"
+        sensor_requirement:
+          binding: EACH_BOUND_RESOURCE
+          resource_kind: END_EFFECTOR
+          information_kind: FORCE_TACTILE
+          measurement_method: DEDICATED_SENSOR
+          sensing_location: ACTUATOR_AXIAL
+          contact_localization: false
+          quantity: FORCE
+          units: count
+          raw_type: INTEGER
+          raw_range: {min: 0, max: 1000}
+          channel_ids: [little, ring, middle, index, thumb_bend, thumb_rotate]
+          channel_axis_roles: {little: little, ring: ring, middle: middle, index: index, thumb_bend: thumb_flex, thumb_rotate: thumb_rotate}
+          available: true
+        validation_status: DATASHEET_DECLARED
+        caveats:
+          - "传感器测电缸尾端轴向载荷，接触位置和连杆构型影响读数。仅凭这些通道不能定位接触。"
+          - "原始范围 0–1000 count；物理满量程取决于各指适用的标定模型。空载且手指无接触时校零，逐指的 N 标定另行管理。"
+          - "Correll 实验室参考标定（arXiv 2603.08988，表 I）未报告小指、无名指和拇指旋转的系数；现场标定前只允许相对空载基线的计数阈值。"
+          - "高速闭合会产生力超调；预计接触前切为低速，低速闭合并建立保持。"
+          - "厂商刷新率未注明，需在本机接口上测量采样新鲜度与响应延迟。"
     information_alternatives: [{"preferred": "F", "substitutes": ["V", "G", "P"], "evidence_profile": "visual-relative-contact@1", "validation_status": "NEEDS_VALIDATION"}]
     tracks:
       - {"track": "LA", "access": "DRIVE", "optional": false, "when": {"side": "LEFT"}}
@@ -98,7 +122,7 @@ rows:
       - {"track": "RH", "access": "DRIVE", "optional": false, "when": {"side": "RIGHT"}}
       - {"track": "E", "access": "OBSERVE", "optional": false, "when": {}}
     contact: {"regime": "MAKING", "payload": "ACQUIRE", "qualifier": "所列为基准能力的接触和载荷。"}
-    realization: {"kind": "S1_CAPABILITY", "capability_templates": ["acquire_object"], "s0_mode_classes": ["RETENTION"], "composition_options": ["ATOMIC"]}
+    realization: {"kind": "S1_CAPABILITY", "capability_templates": ["acquire_object"], "s0_mode_classes": ["COMPLIANCE", "RETENTION"], "active_s0_profile": "hand.acquire_slow", "composition_options": ["ATOMIC"]}
     label: {"code": "G", "form": "INTERVAL", "lane": "BODY"}
     train_mask: {"active": ["LA", "RA", "LH", "RH"], "maintained": [], "observed": ["E"]}
     state_left:
@@ -117,6 +141,7 @@ rows:
     layers: {"primary": ["S0"], "secondary": ["MON", "S2"]}
     information: ["F", "P"]
     information_optional: []
+    information_evidence: *hand_force_evidence
     information_alternatives: [{"preferred": "F", "substitutes": ["P"], "evidence_profile": "retention-encoder-current-proxy@1", "validation_status": "NEEDS_VALIDATION"}]
     tracks:
       - {"track": "LH", "access": "MAINTAINED", "optional": false, "when": {"side": "LEFT"}}
@@ -143,6 +168,7 @@ rows:
     layers: {"primary": ["S1"], "secondary": ["S0"]}
     information: ["G", "P", "V", "F"]
     information_optional: []
+    information_evidence: *hand_force_evidence
     information_alternatives: [{"preferred": "F", "substitutes": ["G", "P", "V"], "evidence_profile": "retained-load-observation@1", "validation_status": "NEEDS_VALIDATION"}]
     tracks:
       - {"track": "LA", "access": "DRIVE", "optional": false, "when": {"side": "LEFT"}}
@@ -218,6 +244,7 @@ rows:
     layers: {"primary": ["S1"], "secondary": ["S0"]}
     information: ["G", "F", "P", "Q"]
     information_optional: []
+    information_evidence: *hand_force_evidence
     information_alternatives: [{"preferred": "F", "substitutes": ["G", "P", "Q"], "evidence_profile": "visual-kinematic-alignment@1", "validation_status": "NEEDS_VALIDATION"}]
     required_feature_choices: [["external_alignment", "in_hand_alignment"]]
     tracks:
@@ -251,6 +278,7 @@ rows:
     layers: {"primary": ["S2", "S1"], "secondary": ["S0"]}
     information: ["G", "F", "P", "T", "Q"]
     information_optional: []
+    information_evidence: *hand_force_evidence
     information_alternatives: [{"preferred": "F", "substitutes": ["G", "P", "Q"], "evidence_profile": "visible-fixture-fit@1", "validation_status": "NEEDS_VALIDATION"}]
     tracks:
       - {"track": "LA", "access": "DRIVE", "optional": false, "when": {"side": "LEFT"}}
@@ -279,6 +307,7 @@ rows:
     layers: {"primary": ["S1", "S2"], "secondary": ["S0"]}
     information: ["T", "Q", "G", "F", "P", "V"]
     information_optional: []
+    information_evidence: *hand_force_evidence
     information_alternatives: [{"preferred": "F", "substitutes": ["G", "P", "V"], "evidence_profile": "visible-handle-contact@1", "validation_status": "NEEDS_VALIDATION"}]
     tracks:
       - {"track": "LA", "access": "DRIVE", "optional": false, "when": {"side": "LEFT"}}
@@ -330,6 +359,7 @@ rows:
     layers: {"primary": ["S1", "S2"], "secondary": ["S0"]}
     information: ["G", "F", "P", "T", "Q"]
     information_optional: []
+    information_evidence: *hand_force_evidence
     information_alternatives: [{"preferred": "F", "substitutes": ["G", "P", "Q"], "evidence_profile": "visible-separation-fit@1", "validation_status": "NEEDS_VALIDATION"}]
     tracks:
       - {"track": "LA", "access": "DRIVE", "optional": false, "when": {"side": "LEFT"}}
@@ -387,6 +417,7 @@ rows:
     layers: {"primary": ["S1"], "secondary": ["S0"]}
     information: ["T", "G", "F", "P", "Q"]
     information_optional: []
+    information_evidence: *hand_force_evidence
     information_alternatives: [{"preferred": "F", "substitutes": ["G", "P", "Q"], "evidence_profile": "visual-kinematic-staging@1", "validation_status": "NEEDS_VALIDATION"}]
     required_feature_choices: [["external_alignment", "in_hand_alignment"]]
     tracks:
@@ -438,6 +469,7 @@ rows:
     layers: {"primary": ["S1"], "secondary": ["S0"]}
     information: ["F", "G", "P", "Q"]
     information_optional: []
+    information_evidence: *hand_force_evidence
     information_alternatives: [{"preferred": "F", "substitutes": ["G", "P", "Q"], "evidence_profile": "visual-support-separation@1", "validation_status": "NEEDS_VALIDATION"}]
     tracks:
       - {"track": "LH", "access": "TAKEOVER", "optional": false, "when": {"side": "LEFT", "phase": "handoff"}}

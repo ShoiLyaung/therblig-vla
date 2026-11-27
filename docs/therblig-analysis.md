@@ -33,7 +33,7 @@ Ferguson 的 Simo Chart 分开画每只参与动作的手，脚用于踩踏板�
 |---|---|---|
 | `E` | 头部相机，0 个驱动自由度 | 只读 `OBSERVE`，主动视角变化由腰或腿完成 |
 | `LA`、`RA` | 左臂、右臂，各 7 个自由度 | 可独立派发，需要检查扫掠包络和身体相容性 |
-| `LH`、`RH` | 左手、右手，各 6 个驱动器 | 力、触觉或代理观测按 body profile 声明 |
+| `LH`、`RH` | 左手、右手，各 6 个驱动器 | 每手六路电缸尾部轴向载荷计数，另有六路独立电流。`g1-inspire@2` 的指端、指腹均无表面传感器。 |
 | `W` | 腰，3 个自由度 | 独立资源，多分支有需求时显式仲裁 |
 | `L` | 双腿，合计 12 个自由度，含浮动基座的支撑状态 | S0 负责平衡，行走时可另给 S1 跟踪目标的授权 |
 | `S2` | 决策轨 | 记录意图绑定、计划与验证判定 |
@@ -42,6 +42,8 @@ Ferguson 的 Simo Chart 分开画每只参与动作的手，脚用于踩踏板�
 `V` 为视觉语义，`G` 为几何或位姿，`F` 为力或触觉，`P` 为本体感受，`T` 为任务上下文，`Q` 为预定比较标准。
 `P` 作为信息代码时表示本体感受，作为动素码时表示 Position。
 目录的观察模态描述能力条件，实际可用性由选定本体和现场证据确定。
+在 G、H、TL、P、A、U、DA、PP、RL 中，F 的首选证据是已绑定手的 `hand-actuator-axial-force@1`。四根长指、拇指弯曲与拇指旋转各有一路 `FORCE_ACT`。连杆把接触负载传到电缸尾部，接触位置和姿态都会改变轴向读数；这六路只能报告通道载荷，不能定位触点。身份、触点几何和最终支撑分别从视觉或其他独立观测验证。
+食指、中指、拇指弯曲有第三方参考标定。使用绝对 N 阈值前，须从通道模型的 `validation_record_ref` 核实本机该手、模型修订和接触工况已获批准。无名指、小指和拇指旋转在取得本机标定前只用相对计数。ST 的计量、I 的质量比较仍需各自的标准。
 
 轨道单元格使用 `轨:访问方式`，尾随 `?` 表示可选。
 同一轨出现两个访问方式时，根据目录中的 `when` 及能力模板选择允许的分支。
@@ -56,7 +58,7 @@ Ferguson 的 Simo Chart 分开画每只参与动作的手，脚用于踩踏板�
 | `SH` | `TRANSIENT` | `S1` | `E:OBSERVE, W:DRIVE?, L:DRIVE?, LA:DRIVE?, RA:DRIVE?, LH:DRIVE?, RH:DRIVE?` | Search／寻找 | `SOURCE` 眼或手开始寻物 → 定位所需物体 | S2+MON | V G T | NONE / NONE | S1_CAPABILITY / locate_candidates / ATOMIC / BODY:SH (INTERVAL) |
 | `FD` | `EVENT` | `S1` | `E:OBSERVE` | Find／发现 | `SOURCE` 搜索成功定位的瞬间 → 同一时刻 | MON+S2 | V G | NONE / NONE | MONITOR_EVENT / BODY:FD (MARKER) |
 | `ST` | `DELIBERATIVE` | `S2` | `E:OBSERVE, LA:DRIVE?, RA:DRIVE?, LH:DRIVE?, RH:DRIVE?` | Select／选定 | `SUPPLEMENT` 候选可区分并开始对照 → 绑定所需实例或数量 | S1 | V T Q F? | NONE / NONE | S2_INTERNAL / resolve_target / ATOMIC / S2:ST (INTERVAL) |
-| `G` | `TRANSIENT` | `S1` | `LA:DRIVE, RA:DRIVE, LH:DRIVE, RH:DRIVE, E:OBSERVE` | Grasp／抓取 | `SOURCE` 手开始取得控制 → Use 或 Transport Loaded 开始 | S0+MON | V G F P T | MAKING / ACQUIRE | S1_CAPABILITY / acquire_object / RETENTION / ATOMIC / BODY:G (INTERVAL) |
+| `G` | `TRANSIENT` | `S1` | `LA:DRIVE, RA:DRIVE, LH:DRIVE, RH:DRIVE, E:OBSERVE` | Grasp／抓取 | `SOURCE` 手开始取得控制 → Use 或 Transport Loaded 开始 | S0+MON | V G F P T | MAKING / ACQUIRE | S1_CAPABILITY / acquire_object / COMPLIANCE / RETENTION / ATOMIC / BODY:G (INTERVAL) |
 | `H` | `SUSTAINED` | `S0` | `LH:MAINTAINED, RH:MAINTAINED, LA:MAINTAINED?, RA:MAINTAINED?` | Hold／保持 | `SOURCE` 抓稳后静态持物 → 静态保持结束 | MON+S2 | F P | SUSTAINED / CARRY | S0_MODE / RETENTION / POSE_HOLD / BODY:H (INTERVAL) |
 | `TL` | `TRANSIENT` | `S1` | `LA:DRIVE, RA:DRIVE, W:DRIVE?, LH:DEPEND, RH:DEPEND, L:MAINTAINED, E:OBSERVE` | Transport Loaded／载物移动 | `SOURCE` 抓稳后开始移动载荷 → 紧接 Release Load、Use 或 Assemble 之前 | S0 | G P V F | SUSTAINED / CARRY | S1_CAPABILITY / move_payload / move_payload_guarded_drawer / RETENTION / BALANCE / POSE_HOLD / ATOMIC / BODY:TL (INTERVAL) |
 | `TE` | `TRANSIENT` | `S1` | `LA:DRIVE, RA:DRIVE, W:DRIVE?, LH:DRIVE?, RH:DRIVE?, E:OBSERVE` | Transport Empty／空手移动 | `SOURCE` 放手后或选定目标后开始空手移动 → 到达下一动作的起点 | S0 | G V P | NONE / NONE | S1_CAPABILITY / move_unloaded / ATOMIC / BODY:TE (INTERVAL) |
@@ -121,7 +123,7 @@ Barnes 将它删去，认为它是寻找末尾极短的心理反应，Ferguson �
 原文提醒首次抓法会限制后续使用或装配，因此抓法选择与定姿有关。
 [Ferguson，第 4 页](https://web.mit.edu/allanmc/www/Therblgs.pdf#page=4)
 
-**本体解释。** S1 根据对象身份、位姿与接触反馈执行接近末段及闭合，S0 做力限和稳定移交。
+**本体解释。** S1 先根据身份和几何接近，在预计接触前转低速闭合，限制高速碰触的力超调。S0 结合承载通道的轴向计数变化和物手相对运动确认握稳，然后交给保持模式。
 Monitor 检查趋向邻近物、接触错物和持续滑移。
 
 **补充分界。** S0 接管且有对象身份与稳定控制证据时记 `acquired@t`。桌面仍可提供支撑；任务所需离桌效果在后续提升检查点确认。
@@ -134,7 +136,7 @@ Monitor 检查趋向邻近物、接触错物和持续滑移。
 Mogensen 与 Barnes 把静持从 Grasp 中分出，固定夹具是可替代手持的实例。
 [Ferguson，第 2、4 页](https://web.mit.edu/allanmc/www/Therblgs.pdf#page=4)
 
-**本体解释。** S0 持有手轨，保持约束并依据可用观测处理滑移。手当夹具时，同侧臂可能也由 S0 维持位姿。
+**本体解释。** S0 持有手轨，按逐通道标定或相对空载计数检查承载变化，再结合开度、物手相对运动判断滑移。手当夹具时，同侧臂可由 S0 维持姿态。
 S2 可在已有状态上请求有限期保持，S1 继续使用匹配的状态令牌。
 
 **本设计偏离。** 原义中的对象保持静止，机器人沿手轨的局部职责把 `H(owner=S0)` 延伸到载物移动期间。
@@ -150,7 +152,7 @@ S2 可在已有状态上请求有限期保持，S1 继续使用匹配的状态�
 视觉和位姿帮助跟踪目标区域，本体状态、接触与负载观测用于安全和稳定。
 
 **分轨理由。** 手对 S1 只开放 `DEPEND`，S1 输出不包含工具手的动作轴。
-数据在 TL 窗口监督获批的臂与腰，手指接触与滑移仍可输入观测。
+数据在 TL 窗口监督获批的臂与腰；保持手的六路轴向原始计数、标定修订和有效位仍进入观测，用于发现疑似失载。
 
 ### 7. Transport Empty · `TE`
 
@@ -174,7 +176,7 @@ Ferguson 认为可通过缩短工位间距减少空手搬移。
 公差判据给 VLA 完成头、控制器与验证证据一个共同的交接条件。
 
 **本体解释。** 外部对位变体要求所选手的 `DEPEND`；手内调整要求该手的 `TAKEOVER`。取得新 grant 并原子消费旧握持令牌后，局部阶段才可写手指。
-柔顺参数随任务的接触条件选择。无接触定姿也可成立，目录以引导接触作为代表性应用。
+柔顺参数随接触工况选择。手内调整时，接触点在指腹上移动会改变力臂。对位用几何观测检查位置和公差；轴向读数只在匹配的标定工况下换算载荷。
 
 ### 9. Assemble · `A`
 
@@ -186,7 +188,7 @@ Ferguson 认为可通过缩短工位间距减少空手搬移。
 臂手可按模板选单侧或双侧，腰由需要决定。S0 做接触适配与力限。
 
 **补充证据。** 单独记录落座、锁止或对合的效果点，即使历史区间到下一动作才结束。
-几何、力、姿态、任务要求和装配标准分别决定能否受理与验证。
+参与手的力读数用于约束握持和辨认接触变化。接合轴上的载荷、部件是否落座还须由配合几何与装配标准验证。
 
 ### 10. Use · `U`
 
@@ -199,7 +201,7 @@ Ferguson 用使用钻头钻孔与安装钻头的例子说明边界。
 
 **本体解释。** 开抽屉是操作受约束机构，归入此码。
 S1 可封装开抽屉或扫拢动作，S2 可分解宽泛的任务。
-目标物、标准和机构几何约束决定本体轨道与 S0 柔顺 profile。
+抽屉拉手或扫具的持握可由相应手的六路轴向计数供证。机构开度、工具作用位置及扫入效果需另行观测，满码后的载荷大小记为未知。
 
 ### 11. Disassemble · `DA`
 
@@ -211,7 +213,7 @@ S1 可封装开抽屉或扫拢动作，S2 可分解宽泛的任务。
 完成条件必须可区别已松动、仍卡住和已分离。
 
 **本体解释。** 单臂或双臂根据所需支撑选相容模板。
-S0 处理力限和卸载后的回弹趋势。S1 提供分离证据，S2 判断后续能否继续。
+S0 处理力限和卸载后的回弹趋势。接触力下降可触发复查；结合几何分离及仍握住部件的身份，才能区分拆开、滑脱和单纯换了接触点。
 
 ### 12. Inspect · `I`
 
@@ -235,7 +237,7 @@ Ferguson 指出也可在载物搬运中完成。
 **补充边界。** 开始为后续用途摆放时起算，满足就绪位姿或夹具标准时结束。
 记录下一次用途或下一能力的入口条件，给出与当前用途对准不同的可判定目标。
 
-**本体解释。** S1 布置下一次接手所需的位姿与约束，S0 提供保持和柔顺。
+**本体解释。** S1 布置下一次接手所需的位姿与约束，S0 提供保持和柔顺。用参与手的力检查摆放过程中仍有握持，用目标位姿和支撑观测验证就绪。
 与 `TL` 合并时把 `PP` 记为附加语义标签。外部调整依赖已有手部令牌，手内操作在接管成功后才有写权；两个变体各需要一个手部入口。
 
 ### 14. Release Load · `RL`
@@ -248,6 +250,7 @@ Ferguson 提醒放手所花时间只是局部指标，目标位姿会影响下�
 仅从手指开始运动无法判断对象是否已放稳。
 
 **本体解释。** `release_to_support` 检查支撑并在原子接管时消费旧手部令牌。微退臂只有选用且获授权时才参与，完成时记录分离与实际处置。
+释放后承载通道回到空载计数区间是卸载线索。另需证实目标面持续支撑且物手分离，才能判定 RL 结束。
 放手属于 S1 能力主路径。S0 的直接模式请求只接受有界保持、减速、停止或切换 profile。
 
 ### 15. Unavoidable Delay · `UD`
