@@ -1,0 +1,598 @@
+# 机读事实源。具体变体按 when 绑定侧别和可选轨，同一轨的候选访问不同时生效。
+catalog_revision: "0.1.0"
+body_profile: g1-inspire@1
+global_modes: {"continuous": ["BALANCE"], "on_protection": ["PROTECTIVE"]}
+rows:
+  - code: SH
+    name: {"en": "Search", "zh": "寻找"}
+    source:
+      begin: "眼或手开始寻物"
+      end: "定位所需物体"
+      defined_by: "SOURCE"
+      notes: "Ferguson §Search。原文的成功终点成立才有 FD。预算耗尽或放弃是本设计补充的退出原因。"
+    temporal_form: "TRANSIENT"
+    temporal_variants: []
+    layers: {"primary": ["S1"], "secondary": ["S2", "MON"]}
+    information: ["V", "G", "T"]
+    information_optional: []
+    tracks:
+      - {"track": "E", "access": "OBSERVE", "optional": false, "when": {}}
+      - {"track": "W", "access": "DRIVE", "optional": true, "when": {"feature": "waist_view_change"}}
+      - {"track": "L", "access": "DRIVE", "optional": true, "when": {"feature": "base_view_change"}}
+      - {"track": "LA", "access": "DRIVE", "optional": true, "when": {"side": "LEFT", "feature": "contact_probe"}}
+      - {"track": "RA", "access": "DRIVE", "optional": true, "when": {"side": "RIGHT", "feature": "contact_probe"}}
+      - {"track": "LH", "access": "DRIVE", "optional": true, "when": {"side": "LEFT", "feature": "contact_probe"}}
+      - {"track": "RH", "access": "DRIVE", "optional": true, "when": {"side": "RIGHT", "feature": "contact_probe"}}
+    contact: {"regime": "NONE", "payload": "NONE", "qualifier": "默认视觉非接触；触探变体显式声明接触。"}
+    realization: {"kind": "S1_CAPABILITY", "capability_templates": ["locate_candidates"], "s0_mode_classes": [], "composition_options": ["ATOMIC"]}
+    label: {"code": "SH", "form": "INTERVAL", "lane": "BODY"}
+    train_mask: {"active": ["W", "L", "LA", "RA", "LH", "RH"], "maintained": [], "observed": ["E"]}
+    state_left:
+      - {"tracks": ["E", "LA", "RA", "LH", "RH", "W", "L"], "when": "if_bound", "disposition": "RELEASED", "note": "定位证据附采集时刻；主动运动轨归还。"}
+      - {"fact": "candidate_observations"}
+
+  - code: FD
+    name: {"en": "Find", "zh": "发现"}
+    source:
+      begin: "搜索成功定位的瞬间"
+      end: "同一时刻"
+      defined_by: "SOURCE"
+      notes: "Ferguson §Find。Barnes 将其从动作周期中删去；本文保留定位边界。"
+    temporal_form: "EVENT"
+    temporal_variants: []
+    layers: {"primary": ["S1"], "secondary": ["MON", "S2"]}
+    information: ["V", "G"]
+    information_optional: []
+    tracks:
+      - {"track": "E", "access": "OBSERVE", "optional": false, "when": {}}
+    contact: {"regime": "NONE", "payload": "NONE"}
+    realization: {"kind": "MONITOR_EVENT", "capability_templates": [], "s0_mode_classes": [], "composition_options": []}
+    label: {"code": "FD", "form": "MARKER", "lane": "BODY"}
+    train_mask: {"active": [], "maintained": [], "observed": ["E"]}
+    state_left:
+      - {"fact": "target_localized", "note": "target_localized 点可来自 S1 Result；MON 可发佐证，S2 更新 Context。"}
+
+  - code: ST
+    name: {"en": "Select", "zh": "选定"}
+    source:
+      begin: "候选可区分并开始对照"
+      end: "绑定所需实例或数量"
+      defined_by: "SUPPLEMENT"
+      notes: "Ferguson §Select 给出相似候选与计量情形。为可复现的实体绑定，操作化其起止。"
+    temporal_form: "DELIBERATIVE"
+    temporal_variants: ["TRANSIENT"]
+    layers: {"primary": ["S2"], "secondary": ["S1"]}
+    information: ["V", "T", "Q", "F"]
+    information_optional: ["F"]
+    tracks:
+      - {"track": "E", "access": "OBSERVE", "optional": false, "when": {}}
+      - {"track": "LA", "access": "DRIVE", "optional": true, "when": {"side": "LEFT", "feature": "physical_selection"}}
+      - {"track": "RA", "access": "DRIVE", "optional": true, "when": {"side": "RIGHT", "feature": "physical_selection"}}
+      - {"track": "LH", "access": "DRIVE", "optional": true, "when": {"side": "LEFT", "feature": "physical_selection"}}
+      - {"track": "RH", "access": "DRIVE", "optional": true, "when": {"side": "RIGHT", "feature": "physical_selection"}}
+    contact: {"regime": "NONE", "payload": "NONE", "qualifier": "计量与翻拣是可选有接触的变体。"}
+    realization: {"kind": "S2_INTERNAL", "capability_templates": ["resolve_target"], "s0_mode_classes": [], "composition_options": ["ATOMIC"]}
+    label: {"code": "ST", "form": "INTERVAL", "lane": "S2"}
+    train_mask: {"active": ["LA", "RA", "LH", "RH"], "maintained": [], "observed": ["E"]}
+    state_left:
+      - {"fact": "entity_or_quantity_bound", "note": "实体绑定含证据与作用域；翻拣后归还驱动。"}
+      - {"tracks": ["E", "LA", "RA", "LH", "RH"], "when": "if_bound", "disposition": "RELEASED"}
+
+  - code: G
+    name: {"en": "Grasp", "zh": "抓取"}
+    source:
+      begin: "手开始取得控制"
+      end: "Use 或 Transport Loaded 开始"
+      defined_by: "SOURCE"
+      notes: "Ferguson §Grasp。稳定闭合时间与进入 H 的交接点为本设计补充；握型须适合下一用途。"
+    temporal_form: "TRANSIENT"
+    temporal_variants: []
+    layers: {"primary": ["S1"], "secondary": ["S0", "MON"]}
+    information: ["V", "G", "F", "P", "T"]
+    information_optional: []
+    information_alternatives: [{"preferred": "F", "substitutes": ["V", "G", "P"], "evidence_profile": "visual-relative-contact@1", "validation_status": "NEEDS_VALIDATION"}]
+    tracks:
+      - {"track": "LA", "access": "DRIVE", "optional": false, "when": {"side": "LEFT"}}
+      - {"track": "RA", "access": "DRIVE", "optional": false, "when": {"side": "RIGHT"}}
+      - {"track": "LH", "access": "DRIVE", "optional": false, "when": {"side": "LEFT"}}
+      - {"track": "RH", "access": "DRIVE", "optional": false, "when": {"side": "RIGHT"}}
+      - {"track": "E", "access": "OBSERVE", "optional": false, "when": {}}
+    contact: {"regime": "MAKING", "payload": "ACQUIRE", "qualifier": "所列为基准能力的接触和载荷。"}
+    realization: {"kind": "S1_CAPABILITY", "capability_templates": ["acquire_object"], "s0_mode_classes": ["RETENTION"], "composition_options": ["ATOMIC"]}
+    label: {"code": "G", "form": "INTERVAL", "lane": "BODY"}
+    train_mask: {"active": ["LA", "RA", "LH", "RH"], "maintained": [], "observed": ["E"]}
+    state_left:
+      - {"tracks": ["LA", "RA", "E"], "when": "if_bound", "disposition": "RELEASED", "note": "Hs→RETENTION；臂归还或经单独确认维持姿态。"}
+      - {"tracks": ["LH", "RH"], "when": "control_acquired", "disposition": "KEEP_MAINTAINED", "mode_class": "RETENTION"}
+
+  - code: H
+    name: {"en": "Hold", "zh": "保持"}
+    source:
+      begin: "抓稳后静态持物"
+      end: "静态保持结束"
+      defined_by: "SOURCE"
+      notes: "Ferguson §Hold 定义抓后物体静止；移动、使用或释放截断静态区间是操作化解释。TL 中的手轨 H 为设计偏离。"
+    temporal_form: "SUSTAINED"
+    temporal_variants: []
+    layers: {"primary": ["S0"], "secondary": ["MON", "S2"]}
+    information: ["F", "P"]
+    information_optional: []
+    information_alternatives: [{"preferred": "F", "substitutes": ["P"], "evidence_profile": "retention-encoder-current-proxy@1", "validation_status": "NEEDS_VALIDATION"}]
+    tracks:
+      - {"track": "LH", "access": "MAINTAINED", "optional": false, "when": {"side": "LEFT"}}
+      - {"track": "RH", "access": "MAINTAINED", "optional": false, "when": {"side": "RIGHT"}}
+      - {"track": "LA", "access": "MAINTAINED", "optional": true, "when": {"side": "LEFT", "feature": "fixture_support"}}
+      - {"track": "RA", "access": "MAINTAINED", "optional": true, "when": {"side": "RIGHT", "feature": "fixture_support"}}
+    contact: {"regime": "SUSTAINED", "payload": "CARRY"}
+    realization: {"kind": "S0_MODE", "capability_templates": [], "s0_mode_classes": ["RETENTION", "POSE_HOLD"], "composition_options": []}
+    label: {"code": "H", "form": "INTERVAL", "lane": "BODY"}
+    train_mask: {"active": [], "maintained": ["LH", "RH", "LA", "RA"], "observed": []}
+    state_left:
+      - {"tracks": ["LH", "RH"], "when": "if_bound", "disposition": "KEEP_MAINTAINED", "mode_class": "RETENTION", "note": "S0 持有维持令牌，持续发布接触或滑移证据。"}
+      - {"tracks": ["LA", "RA"], "when": "fixture_role_bound", "disposition": "KEEP_MAINTAINED", "mode_class": "POSE_HOLD"}
+
+  - code: TL
+    name: {"en": "Transport Loaded", "zh": "载物移动"}
+    source:
+      begin: "抓稳后开始移动载荷"
+      end: "紧接 Release Load、Use 或 Assemble 之前"
+      defined_by: "SOURCE"
+      notes: "Ferguson §Transport Loaded。臂驱动与指部维持为本体分轨补充。"
+    temporal_form: "TRANSIENT"
+    temporal_variants: []
+    layers: {"primary": ["S1"], "secondary": ["S0"]}
+    information: ["G", "P", "V", "F"]
+    information_optional: []
+    information_alternatives: [{"preferred": "F", "substitutes": ["G", "P", "V"], "evidence_profile": "retained-load-observation@1", "validation_status": "NEEDS_VALIDATION"}]
+    tracks:
+      - {"track": "LA", "access": "DRIVE", "optional": false, "when": {"side": "LEFT"}}
+      - {"track": "RA", "access": "DRIVE", "optional": false, "when": {"side": "RIGHT"}}
+      - {"track": "W", "access": "DRIVE", "optional": true, "when": {"feature": "waist_assist"}}
+      - {"track": "LH", "access": "DEPEND", "optional": false, "when": {"side": "LEFT"}}
+      - {"track": "RH", "access": "DEPEND", "optional": false, "when": {"side": "RIGHT"}}
+      - {"track": "L", "access": "MAINTAINED", "optional": false, "when": {}}
+      - {"track": "E", "access": "OBSERVE", "optional": false, "when": {}}
+    contact: {"regime": "SUSTAINED", "payload": "CARRY", "qualifier": "所列为基准能力的接触和载荷。"}
+    realization: {"kind": "S1_CAPABILITY", "capability_templates": ["move_payload", "move_payload_guarded_drawer"], "s0_mode_classes": ["RETENTION", "BALANCE", "POSE_HOLD"], "composition_options": ["ATOMIC"]}
+    template_variants:
+      - template: move_payload_guarded_drawer
+        compose_codes: ["TL", "H"]
+        contact: {"regime": "SUSTAINED", "payload": "CARRY", "qualifier": "所列为基准能力的接触和载荷。"}
+        tracks:
+          - {"track": "LA", "access": "DEPEND", "optional": false, "when": {}, "role": "supporting_arm"}
+          - {"track": "LH", "access": "DEPEND", "optional": false, "when": {}, "role": "supporting_hand"}
+          - {"track": "RA", "access": "DRIVE", "optional": false, "when": {}, "role": "arm"}
+          - {"track": "W", "access": "DRIVE", "optional": true, "when": {"feature": "waist_assist"}, "role": "waist"}
+          - {"track": "RH", "access": "DEPEND", "optional": false, "when": {}, "role": "hand"}
+          - {"track": "L", "access": "MAINTAINED", "optional": false, "when": {}, "role": "support"}
+          - {"track": "E", "access": "OBSERVE", "optional": false, "when": {}, "role": "camera"}
+        state_left:
+          - {"tracks": ["LA"], "when": "if_bound", "disposition": "KEEP_MAINTAINED", "mode_class": "POSE_HOLD"}
+          - {"tracks": ["LH"], "when": "if_bound", "disposition": "KEEP_MAINTAINED", "mode_class": "RETENTION"}
+          - {"tracks": ["L"], "when": "if_bound", "disposition": "KEEP_MAINTAINED", "mode_class": "BALANCE"}
+          - {"tracks": ["RA", "W", "E"], "when": "if_bound", "disposition": "RELEASED"}
+          - {"tracks": ["RH"], "when": "if_bound", "disposition": "KEEP_MAINTAINED", "mode_class": "RETENTION"}
+    label: {"code": "TL", "form": "INTERVAL", "lane": "BODY"}
+    train_mask: {"active": ["LA", "RA", "W"], "maintained": ["LH", "RH", "L"], "observed": ["E"]}
+    state_left:
+      - {"tracks": ["LA", "RA", "W", "E"], "when": "if_bound", "disposition": "RELEASED", "note": "归还臂腰驱动，既有 Hs 的 RETENTION 延续。"}
+      - {"tracks": ["LH", "RH"], "when": "if_bound", "disposition": "KEEP_MAINTAINED", "mode_class": "RETENTION"}
+      - {"tracks": ["L"], "when": "if_bound", "disposition": "KEEP_MAINTAINED", "mode_class": "BALANCE"}
+
+  - code: TE
+    name: {"en": "Transport Empty", "zh": "空手移动"}
+    source:
+      begin: "放手后或选定目标后开始空手移动"
+      end: "到达下一动作的起点"
+      defined_by: "SOURCE"
+      notes: "Ferguson §Transport Empty 举出放手后及选定到抓取之间的两段。手预成形只在能力声明时启用。"
+    temporal_form: "TRANSIENT"
+    temporal_variants: []
+    layers: {"primary": ["S1"], "secondary": ["S0"]}
+    information: ["G", "V", "P"]
+    information_optional: []
+    tracks:
+      - {"track": "LA", "access": "DRIVE", "optional": false, "when": {"side": "LEFT"}}
+      - {"track": "RA", "access": "DRIVE", "optional": false, "when": {"side": "RIGHT"}}
+      - {"track": "W", "access": "DRIVE", "optional": true, "when": {"feature": "waist_assist"}}
+      - {"track": "LH", "access": "DRIVE", "optional": true, "when": {"side": "LEFT", "feature": "preshape"}}
+      - {"track": "RH", "access": "DRIVE", "optional": true, "when": {"side": "RIGHT", "feature": "preshape"}}
+      - {"track": "E", "access": "OBSERVE", "optional": false, "when": {}}
+    contact: {"regime": "NONE", "payload": "NONE", "qualifier": "所列为基准能力的接触和载荷。"}
+    realization: {"kind": "S1_CAPABILITY", "capability_templates": ["move_unloaded"], "s0_mode_classes": [], "composition_options": ["ATOMIC"]}
+    label: {"code": "TE", "form": "INTERVAL", "lane": "BODY"}
+    train_mask: {"active": ["LA", "RA", "W", "LH", "RH"], "maintained": [], "observed": ["E"]}
+    state_left:
+      - {"tracks": ["LA", "RA", "W", "LH", "RH", "E"], "when": "if_bound", "disposition": "RELEASED", "note": "空手到达准备位姿，驱动归还。"}
+      - {"fact": "unloaded_entry_pose"}
+
+  - code: P
+    name: {"en": "Position", "zh": "对位"}
+    source:
+      begin: "开始调整当前使用姿态"
+      end: "对准进入当前用途的容差"
+      defined_by: "SUPPLEMENT"
+      notes: "Ferguson §Position 给出为当前用途改变朝向及可与 TL 并行；进入公差的边界为本设计补充。"
+    temporal_form: "TRANSIENT"
+    temporal_variants: []
+    layers: {"primary": ["S1"], "secondary": ["S0"]}
+    information: ["G", "F", "P", "Q"]
+    information_optional: []
+    information_alternatives: [{"preferred": "F", "substitutes": ["G", "P", "Q"], "evidence_profile": "visual-kinematic-alignment@1", "validation_status": "NEEDS_VALIDATION"}]
+    required_feature_choices: [["external_alignment", "in_hand_alignment"]]
+    tracks:
+      - {"track": "LA", "access": "DRIVE", "optional": false, "when": {"side": "LEFT"}}
+      - {"track": "RA", "access": "DRIVE", "optional": false, "when": {"side": "RIGHT"}}
+      - {"track": "LH", "access": "TAKEOVER", "optional": false, "when": {"side": "LEFT", "feature": "in_hand_alignment", "phase": "handoff"}}
+      - {"track": "LH", "access": "DRIVE", "optional": false, "when": {"side": "LEFT", "feature": "in_hand_alignment", "phase": "post_handoff"}}
+      - {"track": "RH", "access": "TAKEOVER", "optional": false, "when": {"side": "RIGHT", "feature": "in_hand_alignment", "phase": "handoff"}}
+      - {"track": "RH", "access": "DRIVE", "optional": false, "when": {"side": "RIGHT", "feature": "in_hand_alignment", "phase": "post_handoff"}}
+      - {"track": "LH", "access": "DEPEND", "optional": false, "when": {"side": "LEFT", "feature": "external_alignment"}}
+      - {"track": "RH", "access": "DEPEND", "optional": false, "when": {"side": "RIGHT", "feature": "external_alignment"}}
+      - {"track": "E", "access": "OBSERVE", "optional": false, "when": {}}
+    contact: {"regime": "CONSTRAINED", "payload": "CARRY", "qualifier": "所列为基准能力的接触和载荷。"}
+    realization: {"kind": "S1_CAPABILITY", "capability_templates": ["align_for_use"], "s0_mode_classes": ["COMPLIANCE", "RETENTION"], "composition_options": ["ATOMIC"]}
+    label: {"code": "P", "form": "INTERVAL", "lane": "BODY"}
+    train_mask: {"active": ["LA", "RA", "LH", "RH"], "maintained": ["LH", "RH"], "observed": ["E"]}
+    state_left:
+      - {"tracks": ["LA", "RA", "E"], "when": "if_bound", "disposition": "RELEASED", "note": "到达当前用途所需姿态；保留声明的接触。"}
+      - {"tracks": ["LH", "RH"], "when": "object_still_held", "disposition": "KEEP_MAINTAINED", "mode_class": "RETENTION"}
+      - {"fact": "alignment_for_current_use"}
+
+  - code: A
+    name: {"en": "Assemble", "zh": "装配"}
+    source:
+      begin: "两个或多个部件开始接合"
+      end: "装配体被运走或手伸向下一件"
+      defined_by: "SOURCE"
+      notes: "Ferguson §Assemble。另记接合是否到位作为物理效果，以区分装配过程结束与合格。"
+    temporal_form: "TRANSIENT"
+    temporal_variants: []
+    layers: {"primary": ["S2", "S1"], "secondary": ["S0"]}
+    information: ["G", "F", "P", "T", "Q"]
+    information_optional: []
+    information_alternatives: [{"preferred": "F", "substitutes": ["G", "P", "Q"], "evidence_profile": "visible-fixture-fit@1", "validation_status": "NEEDS_VALIDATION"}]
+    tracks:
+      - {"track": "LA", "access": "DRIVE", "optional": false, "when": {"side": "LEFT"}}
+      - {"track": "RA", "access": "DRIVE", "optional": false, "when": {"side": "RIGHT"}}
+      - {"track": "LH", "access": "DRIVE", "optional": false, "when": {"side": "LEFT"}}
+      - {"track": "RH", "access": "DRIVE", "optional": false, "when": {"side": "RIGHT"}}
+      - {"track": "W", "access": "DRIVE", "optional": true, "when": {"feature": "waist_assist"}}
+      - {"track": "E", "access": "OBSERVE", "optional": true, "when": {"feature": "collect_evidence"}}
+    contact: {"regime": "CONSTRAINED", "payload": "CARRY", "qualifier": "所列为基准能力的接触和载荷。"}
+    realization: {"kind": "S1_COMPOSITE", "capability_templates": ["join_parts"], "s0_mode_classes": ["COMPLIANCE"], "composition_options": ["PROVIDER_COMPOSITE", "EXPANDABLE"]}
+    label: {"code": "A", "form": "INTERVAL", "lane": "BODY"}
+    train_mask: {"active": ["LA", "RA", "LH", "RH", "W"], "maintained": [], "observed": ["E"]}
+    state_left:
+      - {"tracks": ["LA", "RA", "LH", "RH", "W", "E"], "when": "validated_supported_exit", "disposition": "RELEASED", "note": "发布接合证据、残留载荷与资源处置。"}
+      - {"fact": "joint_evidence"}
+
+  - code: U
+    name: {"en": "Use", "zh": "操作"}
+    source:
+      begin: "工具或控件开始发挥预定功能"
+      end: "功能效果已记录并脱离操作"
+      defined_by: "SUPPLEMENT"
+      notes: "Ferguson §Use 区分使用与装配，含操作机器控件。本设计以可验证效果定义终点。"
+    temporal_form: "TRANSIENT"
+    temporal_variants: []
+    layers: {"primary": ["S1", "S2"], "secondary": ["S0"]}
+    information: ["T", "Q", "G", "F", "P", "V"]
+    information_optional: []
+    information_alternatives: [{"preferred": "F", "substitutes": ["G", "P", "V"], "evidence_profile": "visible-handle-contact@1", "validation_status": "NEEDS_VALIDATION"}]
+    tracks:
+      - {"track": "LA", "access": "DRIVE", "optional": false, "when": {"side": "LEFT"}}
+      - {"track": "RA", "access": "DRIVE", "optional": false, "when": {"side": "RIGHT"}}
+      - {"track": "LH", "access": "DRIVE", "optional": false, "when": {"side": "LEFT"}}
+      - {"track": "RH", "access": "DRIVE", "optional": false, "when": {"side": "RIGHT"}}
+      - {"track": "W", "access": "DRIVE", "optional": true, "when": {"feature": "waist_assist"}}
+      - {"track": "L", "access": "DRIVE", "optional": true, "when": {"feature": "mobile_coordination"}}
+      - {"track": "E", "access": "OBSERVE", "optional": true, "when": {"feature": "collect_evidence"}}
+    contact: {"regime": "CONSTRAINED", "payload": "CARRY", "qualifier": "工具可随手携带；固定机构变体载荷为 NONE。"}
+    realization: {"kind": "S1_COMPOSITE", "capability_templates": ["open_drawer", "sweep_into_pan"], "s0_mode_classes": ["COMPLIANCE", "POSE_HOLD", "RETENTION", "BALANCE"], "composition_options": ["PROVIDER_COMPOSITE", "EXPANDABLE"]}
+    template_variants:
+      - template: open_drawer
+        compose_codes: ["U"]
+        contact: {"regime": "CONSTRAINED", "payload": "NONE", "qualifier": "对固定机构施力；基准轨按拉手所在侧绑定。"}
+      - template: sweep_into_pan
+        compose_codes: ["U", "H"]
+        contact: {"regime": "CONSTRAINED", "payload": "CARRY", "qualifier": "两个工具均由 S0 持续握持。"}
+        tracks:
+          - {"track": "LA", "access": "DRIVE", "optional": false, "when": {"feature": "two_tools_retained"}}
+          - {"track": "RA", "access": "DRIVE", "optional": false, "when": {"feature": "two_tools_retained"}}
+          - {"track": "W", "access": "DRIVE", "optional": false, "when": {"feature": "two_tools_retained"}}
+          - {"track": "LH", "access": "DEPEND", "optional": false, "when": {"feature": "two_tools_retained"}}
+          - {"track": "RH", "access": "DEPEND", "optional": false, "when": {"feature": "two_tools_retained"}}
+          - {"track": "L", "access": "MAINTAINED", "optional": false, "when": {"feature": "two_tools_retained"}}
+          - {"track": "E", "access": "OBSERVE", "optional": false, "when": {"feature": "two_tools_retained"}}
+        state_left:
+          - {"tracks": ["LA", "RA", "W", "E"], "when": "if_bound", "disposition": "RELEASED"}
+          - {"tracks": ["LH", "RH"], "when": "if_bound", "disposition": "KEEP_MAINTAINED", "mode_class": "RETENTION"}
+          - {"tracks": ["L"], "when": "if_bound", "disposition": "KEEP_MAINTAINED", "mode_class": "BALANCE"}
+          - {"fact": "functional_effect"}
+    label: {"code": "U", "form": "INTERVAL", "lane": "BODY"}
+    train_mask: {"active": ["LA", "RA", "LH", "RH", "W", "L"], "maintained": [], "observed": ["E"]}
+    state_left:
+      - {"tracks": ["LA", "RA"], "when": "handle_requires_support", "disposition": "KEEP_MAINTAINED", "mode_class": "POSE_HOLD", "note": "声明机构开度或工作效果，以及仍受约束的资源。"}
+      - {"tracks": ["LH", "RH"], "when": "handle_or_tool_retained", "disposition": "KEEP_MAINTAINED", "mode_class": "RETENTION"}
+      - {"tracks": ["LA", "RA", "LH", "RH", "W", "L", "E"], "when": "bound_and_no_maintained_exit", "disposition": "RELEASED"}
+      - {"fact": "functional_effect"}
+
+  - code: DA
+    name: {"en": "Disassemble", "zh": "拆卸"}
+    source:
+      begin: "对接合件或夹持件开始解离"
+      end: "测得分离或取出"
+      defined_by: "SUPPLEMENT"
+      notes: "Ferguson §Disassemble 以卸下钻头和取出夹具中部件说明功能。需把解离起止落实到观测。"
+    temporal_form: "TRANSIENT"
+    temporal_variants: []
+    layers: {"primary": ["S1", "S2"], "secondary": ["S0"]}
+    information: ["G", "F", "P", "T", "Q"]
+    information_optional: []
+    information_alternatives: [{"preferred": "F", "substitutes": ["G", "P", "Q"], "evidence_profile": "visible-separation-fit@1", "validation_status": "NEEDS_VALIDATION"}]
+    tracks:
+      - {"track": "LA", "access": "DRIVE", "optional": false, "when": {"side": "LEFT"}}
+      - {"track": "RA", "access": "DRIVE", "optional": false, "when": {"side": "RIGHT"}}
+      - {"track": "LH", "access": "DRIVE", "optional": false, "when": {"side": "LEFT"}}
+      - {"track": "RH", "access": "DRIVE", "optional": false, "when": {"side": "RIGHT"}}
+      - {"track": "W", "access": "DRIVE", "optional": true, "when": {"feature": "waist_assist"}}
+      - {"track": "E", "access": "OBSERVE", "optional": true, "when": {"feature": "collect_evidence"}}
+    contact: {"regime": "BREAKING", "payload": "RELEASE", "qualifier": "所列为基准能力的接触和载荷。"}
+    realization: {"kind": "S1_COMPOSITE", "capability_templates": ["separate_parts"], "s0_mode_classes": ["COMPLIANCE", "RETENTION"], "composition_options": ["PROVIDER_COMPOSITE", "EXPANDABLE"]}
+    label: {"code": "DA", "form": "INTERVAL", "lane": "BODY"}
+    train_mask: {"active": ["LA", "RA", "LH", "RH", "W"], "maintained": [], "observed": ["E"]}
+    state_left:
+      - {"tracks": ["LA", "RA", "W", "E"], "when": "if_bound", "disposition": "RELEASED", "note": "记录实际分离、部件支撑与防回弹状态。"}
+      - {"tracks": ["LH", "RH"], "when": "detached_part_supported", "disposition": "RELEASED"}
+      - {"tracks": ["LH", "RH"], "when": "detached_part_retained", "disposition": "KEEP_MAINTAINED", "mode_class": "RETENTION"}
+      - {"fact": "separation_evidence"}
+
+  - code: I
+    name: {"en": "Inspect", "zh": "检验"}
+    source:
+      begin: "物品首次被拿起或看到"
+      end: "被释放或用于装配"
+      defined_by: "SOURCE"
+      notes: "Ferguson §Inspect。标准的版本和判定时刻是本设计补充，可独立于观测区间。"
+    temporal_form: "TRANSIENT"
+    temporal_variants: ["DELIBERATIVE"]
+    layers: {"primary": ["S2"], "secondary": ["S1", "MON"]}
+    information: ["Q", "V", "G", "F"]
+    information_optional: ["F"]
+    tracks:
+      - {"track": "E", "access": "OBSERVE", "optional": false, "when": {}}
+      - {"track": "LA", "access": "DRIVE", "optional": true, "when": {"side": "LEFT", "feature": "turn_for_view"}}
+      - {"track": "RA", "access": "DRIVE", "optional": true, "when": {"side": "RIGHT", "feature": "turn_for_view"}}
+      - {"track": "LH", "access": "DRIVE", "optional": true, "when": {"side": "LEFT", "feature": "turn_for_view"}}
+      - {"track": "RH", "access": "DRIVE", "optional": true, "when": {"side": "RIGHT", "feature": "turn_for_view"}}
+      - {"track": "W", "access": "DRIVE", "optional": true, "when": {"feature": "change_view"}}
+    contact: {"regime": "NONE", "payload": "NONE", "qualifier": "示例为目检；按测量方法声明实际接触及载荷。"}
+    realization: {"kind": "S2_INTERNAL", "capability_templates": ["measure_condition"], "s0_mode_classes": [], "composition_options": ["ATOMIC"]}
+    label: {"code": "I", "form": "INTERVAL", "lane": "S2"}
+    train_mask: {"active": ["LA", "RA", "LH", "RH", "W"], "maintained": [], "observed": ["E"]}
+    state_left:
+      - {"tracks": ["E", "LA", "RA", "LH", "RH", "W"], "when": "if_bound", "disposition": "RELEASED", "note": "测量带标准版本与证据；Verifier 生成判定。"}
+      - {"fact": "measurement_against_standard"}
+
+  - code: PP
+    name: {"en": "Pre-Position", "zh": "预置"}
+    source:
+      begin: "为下一次使用开始摆放"
+      end: "物品处于下一用途的就绪姿态"
+      defined_by: "SUPPLEMENT"
+      notes: "Ferguson §Pre-Position 给出下一用途与可在 TL 中完成。就绪判据与观测边界为设计补充。"
+    temporal_form: "TRANSIENT"
+    temporal_variants: []
+    layers: {"primary": ["S1"], "secondary": ["S0"]}
+    information: ["T", "G", "F", "P", "Q"]
+    information_optional: []
+    information_alternatives: [{"preferred": "F", "substitutes": ["G", "P", "Q"], "evidence_profile": "visual-kinematic-staging@1", "validation_status": "NEEDS_VALIDATION"}]
+    required_feature_choices: [["external_alignment", "in_hand_alignment"]]
+    tracks:
+      - {"track": "LA", "access": "DRIVE", "optional": false, "when": {"side": "LEFT"}}
+      - {"track": "RA", "access": "DRIVE", "optional": false, "when": {"side": "RIGHT"}}
+      - {"track": "LH", "access": "DEPEND", "optional": false, "when": {"side": "LEFT", "feature": "external_alignment"}}
+      - {"track": "RH", "access": "DEPEND", "optional": false, "when": {"side": "RIGHT", "feature": "external_alignment"}}
+      - {"track": "LH", "access": "TAKEOVER", "optional": false, "when": {"side": "LEFT", "feature": "in_hand_alignment", "phase": "handoff"}}
+      - {"track": "LH", "access": "DRIVE", "optional": false, "when": {"side": "LEFT", "feature": "in_hand_alignment", "phase": "post_handoff"}}
+      - {"track": "RH", "access": "TAKEOVER", "optional": false, "when": {"side": "RIGHT", "feature": "in_hand_alignment", "phase": "handoff"}}
+      - {"track": "RH", "access": "DRIVE", "optional": false, "when": {"side": "RIGHT", "feature": "in_hand_alignment", "phase": "post_handoff"}}
+      - {"track": "E", "access": "OBSERVE", "optional": false, "when": {}}
+    contact: {"regime": "CONSTRAINED", "payload": "CARRY", "qualifier": "所列为基准能力的接触和载荷。"}
+    realization: {"kind": "S1_CAPABILITY", "capability_templates": ["stage_for_next_use", "stage_for_next_use_guarded_drawer"], "s0_mode_classes": ["COMPLIANCE", "RETENTION", "POSE_HOLD", "BALANCE"], "composition_options": ["ATOMIC"]}
+    template_variants:
+      - template: stage_for_next_use_guarded_drawer
+        compose_codes: ["PP", "H"]
+        contact: {"regime": "CONSTRAINED", "payload": "CARRY", "qualifier": "所列为基准能力的接触和载荷。"}
+        features: ["external_alignment"]
+        tracks:
+          - {"track": "LA", "access": "DEPEND", "optional": false, "when": {}, "role": "supporting_arm"}
+          - {"track": "LH", "access": "DEPEND", "optional": false, "when": {}, "role": "supporting_hand"}
+          - {"track": "RA", "access": "DRIVE", "optional": false, "when": {}, "role": "arm"}
+          - {"track": "RH", "access": "DEPEND", "optional": false, "when": {}, "role": "hand"}
+          - {"track": "L", "access": "MAINTAINED", "optional": false, "when": {}, "role": "support"}
+          - {"track": "E", "access": "OBSERVE", "optional": false, "when": {}, "role": "camera"}
+        state_left:
+          - {"tracks": ["LA"], "when": "if_bound", "disposition": "KEEP_MAINTAINED", "mode_class": "POSE_HOLD"}
+          - {"tracks": ["LH"], "when": "if_bound", "disposition": "KEEP_MAINTAINED", "mode_class": "RETENTION"}
+          - {"tracks": ["L"], "when": "if_bound", "disposition": "KEEP_MAINTAINED", "mode_class": "BALANCE"}
+          - {"tracks": ["RA", "E"], "when": "if_bound", "disposition": "RELEASED"}
+          - {"tracks": ["RH"], "when": "if_bound", "disposition": "KEEP_MAINTAINED", "mode_class": "RETENTION"}
+    label: {"code": "PP", "form": "INTERVAL", "lane": "BODY"}
+    train_mask: {"active": ["LA", "RA", "LH", "RH"], "maintained": ["LH", "RH"], "observed": ["E"]}
+    state_left:
+      - {"tracks": ["LA", "RA", "E"], "when": "if_bound", "disposition": "RELEASED", "note": "记录就绪姿态与可衔接条件，必要时继续握持。"}
+      - {"tracks": ["LH", "RH"], "when": "object_still_held", "disposition": "KEEP_MAINTAINED", "mode_class": "RETENTION"}
+      - {"fact": "next_use_pose"}
+
+  - code: RL
+    name: {"en": "Release Load", "zh": "卸载"}
+    source:
+      begin: "到达目的地并开始减小握持"
+      end: "确认分离且支撑已转移"
+      defined_by: "SUPPLEMENT"
+      notes: "Ferguson §Release Load 给出目的地处释放。支撑转移与分离判据为保护载荷的操作化补充。"
+    temporal_form: "TRANSIENT"
+    temporal_variants: []
+    layers: {"primary": ["S1"], "secondary": ["S0"]}
+    information: ["F", "G", "P", "Q"]
+    information_optional: []
+    information_alternatives: [{"preferred": "F", "substitutes": ["G", "P", "Q"], "evidence_profile": "visual-support-separation@1", "validation_status": "NEEDS_VALIDATION"}]
+    tracks:
+      - {"track": "LH", "access": "TAKEOVER", "optional": false, "when": {"side": "LEFT", "phase": "handoff"}}
+      - {"track": "RH", "access": "TAKEOVER", "optional": false, "when": {"side": "RIGHT", "phase": "handoff"}}
+      - {"track": "LH", "access": "DRIVE", "optional": false, "when": {"side": "LEFT", "phase": "post_handoff"}}
+      - {"track": "RH", "access": "DRIVE", "optional": false, "when": {"side": "RIGHT", "phase": "post_handoff"}}
+      - {"track": "LA", "access": "DRIVE", "optional": true, "when": {"side": "LEFT", "feature": "withdraw"}}
+      - {"track": "RA", "access": "DRIVE", "optional": true, "when": {"side": "RIGHT", "feature": "withdraw"}}
+      - {"track": "E", "access": "OBSERVE", "optional": false, "when": {}}
+    contact: {"regime": "BREAKING", "payload": "RELEASE", "qualifier": "所列为基准能力的接触和载荷。"}
+    realization: {"kind": "S1_CAPABILITY", "capability_templates": ["release_to_support", "release_to_support_guarded_drawer"], "s0_mode_classes": ["POSE_HOLD", "RETENTION", "BALANCE"], "composition_options": ["ATOMIC"]}
+    template_variants:
+      - template: release_to_support_guarded_drawer
+        compose_codes: ["RL", "H"]
+        contact: {"regime": "BREAKING", "payload": "RELEASE", "qualifier": "所列为基准能力的接触和载荷。"}
+        tracks:
+          - {"track": "LA", "access": "DEPEND", "optional": false, "when": {}, "role": "supporting_arm"}
+          - {"track": "LH", "access": "DEPEND", "optional": false, "when": {}, "role": "supporting_hand"}
+          - {"track": "RH", "access": "TAKEOVER", "optional": false, "when": {"phase": "handoff"}, "role": "hand"}
+          - {"track": "RH", "access": "DRIVE", "optional": false, "when": {"phase": "post_handoff"}, "role": "hand"}
+          - {"track": "RA", "access": "DRIVE", "optional": true, "when": {"feature": "withdraw"}, "role": "arm"}
+          - {"track": "L", "access": "MAINTAINED", "optional": false, "when": {}, "role": "support"}
+          - {"track": "E", "access": "OBSERVE", "optional": false, "when": {}, "role": "camera"}
+        state_left:
+          - {"tracks": ["LA"], "when": "if_bound", "disposition": "KEEP_MAINTAINED", "mode_class": "POSE_HOLD"}
+          - {"tracks": ["LH"], "when": "if_bound", "disposition": "KEEP_MAINTAINED", "mode_class": "RETENTION"}
+          - {"tracks": ["L"], "when": "if_bound", "disposition": "KEEP_MAINTAINED", "mode_class": "BALANCE"}
+          - {"tracks": ["RA", "E"], "when": "if_bound", "disposition": "RELEASED"}
+          - {"tracks": ["RH"], "when": "if_bound", "disposition": "RELEASED"}
+    label: {"code": "RL", "form": "INTERVAL", "lane": "BODY"}
+    train_mask: {"active": ["LH", "RH", "LA", "RA"], "maintained": [], "observed": ["E"]}
+    state_left:
+      - {"tracks": ["LH", "RH", "LA", "RA", "E"], "when": "supported_and_separated", "disposition": "RELEASED", "note": "接管与授予手写权时已消费旧令牌；结尾记录支撑、分离和各轨处置。"}
+      - {"fact": "released"}
+
+  - code: UD
+    name: {"en": "Unavoidable Delay", "zh": "不可避免的等待"}
+    source:
+      begin: "某轨停止活动"
+      end: "该轨恢复另一项活动"
+      defined_by: "SOURCE"
+      notes: "Ferguson §Unavoidable Delay。原因超出执行者控制；运行时用外部事件或已声明的汇合屏障佐证。"
+    temporal_form: "IDLE"
+    temporal_variants: []
+    layers: {"primary": ["S2"], "secondary": ["S0", "MON"]}
+    information: ["T", "P"]
+    information_optional: []
+    tracks:
+      - {"track": "LA", "access": "MAINTAINED", "optional": true, "when": {"feature": "waiting_track"}}
+      - {"track": "RA", "access": "MAINTAINED", "optional": true, "when": {"feature": "waiting_track"}}
+      - {"track": "LH", "access": "MAINTAINED", "optional": true, "when": {"feature": "waiting_track"}}
+      - {"track": "RH", "access": "MAINTAINED", "optional": true, "when": {"feature": "waiting_track"}}
+      - {"track": "W", "access": "MAINTAINED", "optional": true, "when": {"feature": "waiting_track"}}
+      - {"track": "L", "access": "MAINTAINED", "optional": true, "when": {"feature": "waiting_track"}}
+    contact: {"regime": "NONE", "payload": "NONE", "qualifier": "任意，继承等待前状态。"}
+    realization: {"kind": "NONE", "capability_templates": [], "s0_mode_classes": ["POSE_HOLD"], "composition_options": []}
+    label: {"code": "UD", "form": "INTERVAL", "lane": "BODY"}
+    train_mask: {"active": [], "maintained": ["LA", "RA", "LH", "RH", "W", "L"], "observed": []}
+    state_left:
+      - {"tracks": ["LA", "RA", "W"], "when": "waiting_posture_bound", "disposition": "KEEP_MAINTAINED", "mode_class": "POSE_HOLD", "note": "保持必要姿态与已存在的接触，记录解除屏障的事件。"}
+      - {"fact": "barrier_resolved"}
+
+  - code: AD
+    name: {"en": "Avoidable Delay", "zh": "可避免的等待"}
+    source:
+      begin: "可控原因使该轨停滞"
+      end: "该轨恢复活动"
+      defined_by: "SOURCE"
+      notes: "Ferguson §Avoidable Delay 以单手闲置说明可控归因；继承上一节闲置区间，具体诊断须有调度证据。"
+    temporal_form: "IDLE"
+    temporal_variants: []
+    layers: {"primary": ["S2"], "secondary": ["MON"]}
+    information: ["T", "P"]
+    information_optional: []
+    tracks:
+      - {"track": "LA", "access": "OBSERVE", "optional": true, "when": {"feature": "idle_track"}}
+      - {"track": "RA", "access": "OBSERVE", "optional": true, "when": {"feature": "idle_track"}}
+      - {"track": "LH", "access": "OBSERVE", "optional": true, "when": {"feature": "idle_track"}}
+      - {"track": "RH", "access": "OBSERVE", "optional": true, "when": {"feature": "idle_track"}}
+      - {"track": "W", "access": "OBSERVE", "optional": true, "when": {"feature": "idle_track"}}
+      - {"track": "L", "access": "OBSERVE", "optional": true, "when": {"feature": "idle_track"}}
+    contact: {"regime": "NONE", "payload": "NONE", "qualifier": "任意，依实测记录。"}
+    realization: {"kind": "NONE", "capability_templates": [], "s0_mode_classes": [], "composition_options": []}
+    label: {"code": "AD", "form": "INTERVAL", "lane": "BODY"}
+    train_mask: {"active": [], "maintained": [], "observed": ["LA", "RA", "LH", "RH", "W", "L"]}
+    state_left:
+      - {"fact": "idle_cause_observed", "note": "记录停滞与归因；调度修正由 S2 决定。"}
+
+  - code: PN
+    name: {"en": "Plan", "zh": "规划"}
+    source:
+      begin: "出现待决问题"
+      end: "决定被记录"
+      defined_by: "SUPPLEMENT"
+      notes: "Ferguson §Plan 为心智活动；以可审计的决定界定决策轨，不占关节。"
+    temporal_form: "DELIBERATIVE"
+    temporal_variants: []
+    layers: {"primary": ["S2"], "secondary": []}
+    information: ["T"]
+    information_optional: []
+    tracks: []
+    contact: {"regime": "NONE", "payload": "NONE", "qualifier": "决定本身无接触，其他轨独立。"}
+    realization: {"kind": "S2_INTERNAL", "capability_templates": [], "s0_mode_classes": ["POSE_HOLD"], "composition_options": []}
+    label: {"code": "PN", "form": "INTERVAL", "lane": "S2"}
+    train_mask: {"active": [], "maintained": [], "observed": []}
+    state_left:
+      - {"fact": "decision_recorded", "note": "记录决策与版本；已有身体活动可持续。"}
+
+  - code: R
+    name: {"en": "Rest for overcoming fatigue", "zh": "休息恢复"}
+    source:
+      begin: "开始安排或主动休息"
+      end: "获准恢复活动"
+      defined_by: "SUPPLEMENT"
+      notes: "Ferguson §Rest 给出规定或自发的休息。设备健康守卫、低功耗姿态和恢复条件为设计补充。"
+    temporal_form: "SUSTAINED"
+    temporal_variants: []
+    layers: {"primary": ["S0"], "secondary": ["MON", "S2"]}
+    information: ["P"]
+    information_optional: []
+    tracks:
+      - {"track": "LA", "access": "MAINTAINED", "optional": true, "when": {"feature": "rest_scope"}}
+      - {"track": "RA", "access": "MAINTAINED", "optional": true, "when": {"feature": "rest_scope"}}
+      - {"track": "LH", "access": "MAINTAINED", "optional": true, "when": {"feature": "rest_scope"}}
+      - {"track": "RH", "access": "MAINTAINED", "optional": true, "when": {"feature": "rest_scope"}}
+      - {"track": "W", "access": "MAINTAINED", "optional": true, "when": {"feature": "rest_scope"}}
+      - {"track": "L", "access": "MAINTAINED", "optional": true, "when": {"feature": "rest_scope"}}
+    contact: {"regime": "NONE", "payload": "NONE", "qualifier": "健康遥测随 P 单独记录。"}
+    realization: {"kind": "S0_MODE", "capability_templates": [], "s0_mode_classes": ["REST"], "composition_options": []}
+    label: {"code": "R", "form": "INTERVAL", "lane": "BODY"}
+    train_mask: {"active": [], "maintained": ["LA", "RA", "LH", "RH", "W", "L"], "observed": []}
+    state_left:
+      - {"tracks": ["LA", "RA", "LH", "RH", "W", "L"], "when": "rest_profile_active", "disposition": "KEEP_MAINTAINED", "mode_class": "REST", "note": "保持 REST，恢复前核对健康与承重。"}
+      - {"fact": "resume_authorization"}
+
+  - code: x.locomote
+    name: {"en": "Locomotion", "zh": "行走"}
+    source:
+      begin: "受理步态目标后启动位移"
+      end: "到达步态终点并恢复稳定支撑"
+      defined_by: "SUPPLEMENT"
+      notes: "本设计扩展；载荷是参数。浮动基座估计与双腿驱动共同参与；接触为足地支撑。"
+    temporal_form: "TRANSIENT"
+    temporal_variants: []
+    layers: {"primary": ["S1"], "secondary": ["S0"]}
+    information: ["G", "P", "F"]
+    information_optional: []
+    information_alternatives: [{"preferred": "F", "substitutes": ["G", "P"], "evidence_profile": "estimated-foot-contact@1", "validation_status": "NEEDS_VALIDATION"}]
+    tracks:
+      - {"track": "L", "access": "DRIVE", "optional": false, "when": {}}
+      - {"track": "W", "access": "DRIVE", "optional": true, "when": {"feature": "assist_gait"}}
+    contact: {"regime": "SUSTAINED", "payload": "NONE", "qualifier": "足地接触；携带对象由参数和既有维持态描述。"}
+    realization: {"kind": "S1_CAPABILITY", "capability_templates": ["locomote"], "s0_mode_classes": ["LOCOMOTION_TRACKING", "BALANCE"], "composition_options": ["ATOMIC"]}
+    label: {"code": "LO", "form": "INTERVAL", "lane": "BODY"}
+    train_mask: {"active": ["L", "W"], "maintained": [], "observed": []}
+    state_left:
+      - {"tracks": ["L", "W"], "when": "gait_command_ended", "disposition": "RELEASED", "note": "本次步态驱动对 L 仅处置一次，若绑定 W 也释放其驱动。S0 继续承担本体平衡。"}
+      - {"fact": "support_stable"}

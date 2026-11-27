@@ -1,0 +1,628 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "catalog.schema.json",
+  "type": "object",
+  "properties": {
+    "catalog_revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "body_profile": {
+      "type": "string",
+      "minLength": 1
+    },
+    "global_modes": {
+      "type": "object",
+      "properties": {
+        "continuous": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "on_protection": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "continuous",
+        "on_protection"
+      ],
+      "additionalProperties": false
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Row"
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "catalog_revision",
+    "body_profile",
+    "global_modes",
+    "rows"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Row": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^(?:[A-Z][A-Z0-9]*|x\\.[a-z][a-z0-9_.-]*)$"
+        },
+        "name": {
+          "type": "object",
+          "properties": {
+            "en": {
+              "type": "string",
+              "minLength": 1
+            },
+            "zh": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "en",
+            "zh"
+          ],
+          "additionalProperties": false
+        },
+        "source": {
+          "type": "object",
+          "properties": {
+            "begin": {
+              "type": "string",
+              "minLength": 1
+            },
+            "end": {
+              "type": "string",
+              "minLength": 1
+            },
+            "defined_by": {
+              "enum": [
+                "SOURCE",
+                "SUPPLEMENT"
+              ]
+            },
+            "notes": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "required": [
+            "begin",
+            "end",
+            "defined_by",
+            "notes"
+          ],
+          "additionalProperties": false
+        },
+        "temporal_form": {
+          "$ref": "#/$defs/TemporalForm"
+        },
+        "temporal_variants": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/TemporalForm"
+          },
+          "uniqueItems": true
+        },
+        "layers": {
+          "type": "object",
+          "properties": {
+            "primary": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Layer"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "secondary": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Layer"
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "primary",
+            "secondary"
+          ],
+          "additionalProperties": false
+        },
+        "information": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InfoCode"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "information_alternatives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "preferred": {
+                "$ref": "#/$defs/InfoCode"
+              },
+              "substitutes": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "$ref": "#/$defs/InfoCode"
+                }
+              },
+              "evidence_profile": {
+                "type": "string",
+                "minLength": 1
+              },
+              "validation_status": {
+                "const": "NEEDS_VALIDATION"
+              }
+            },
+            "required": [
+              "preferred",
+              "substitutes",
+              "evidence_profile",
+              "validation_status"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "information_optional": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/InfoCode"
+          },
+          "uniqueItems": true
+        },
+        "tracks": {
+          "$ref": "#/$defs/Tracks"
+        },
+        "contact": {
+          "$ref": "#/$defs/Contact"
+        },
+        "realization": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": [
+                "S1_CAPABILITY",
+                "S1_COMPOSITE",
+                "S2_INTERNAL",
+                "S0_MODE",
+                "MONITOR_EVENT",
+                "NONE"
+              ]
+            },
+            "capability_templates": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "s0_mode_classes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            },
+            "composition_options": {
+              "type": "array",
+              "items": {
+                "enum": [
+                  "ATOMIC",
+                  "PROVIDER_COMPOSITE",
+                  "EXPANDABLE"
+                ]
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "kind",
+            "capability_templates",
+            "s0_mode_classes",
+            "composition_options"
+          ],
+          "additionalProperties": false
+        },
+        "label": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Z][A-Z0-9]*$"
+            },
+            "form": {
+              "enum": [
+                "INTERVAL",
+                "MARKER"
+              ]
+            },
+            "lane": {
+              "enum": [
+                "BODY",
+                "S2",
+                "MON"
+              ]
+            }
+          },
+          "required": [
+            "code",
+            "form",
+            "lane"
+          ],
+          "additionalProperties": false
+        },
+        "train_mask": {
+          "type": "object",
+          "properties": {
+            "active": {
+              "$ref": "#/$defs/TrackSet"
+            },
+            "maintained": {
+              "$ref": "#/$defs/TrackSet"
+            },
+            "observed": {
+              "$ref": "#/$defs/TrackSet"
+            }
+          },
+          "required": [
+            "active",
+            "maintained",
+            "observed"
+          ],
+          "additionalProperties": false
+        },
+        "state_left": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/ResourceExit"
+              },
+              {
+                "$ref": "#/$defs/FactExit"
+              }
+            ]
+          },
+          "minItems": 1
+        },
+        "template_variants": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "template": {
+                "type": "string",
+                "minLength": 1
+              },
+              "compose_codes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "minItems": 0
+              },
+              "contact": {
+                "$ref": "#/$defs/Contact"
+              },
+              "tracks": {
+                "$ref": "#/$defs/Tracks"
+              },
+              "state_left": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/ResourceExit"
+                    },
+                    {
+                      "$ref": "#/$defs/FactExit"
+                    }
+                  ]
+                },
+                "minItems": 1
+              },
+              "features": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "template",
+              "compose_codes",
+              "contact"
+            ],
+            "additionalProperties": false
+          },
+          "minItems": 1
+        },
+        "required_feature_choices": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 2,
+            "uniqueItems": true
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "code",
+        "name",
+        "source",
+        "temporal_form",
+        "temporal_variants",
+        "layers",
+        "information",
+        "information_optional",
+        "tracks",
+        "contact",
+        "realization",
+        "label",
+        "train_mask",
+        "state_left"
+      ],
+      "additionalProperties": false
+    },
+    "ResourceExit": {
+      "type": "object",
+      "properties": {
+        "tracks": {
+          "$ref": "#/$defs/TrackSet",
+          "minItems": 1
+        },
+        "when": {
+          "type": "string",
+          "minLength": 1
+        },
+        "disposition": {
+          "enum": [
+            "RELEASED",
+            "KEEP_MAINTAINED",
+            "TRANSFERRED",
+            "RECOVERY_REQUIRED"
+          ]
+        },
+        "mode_class": {
+          "type": "string",
+          "minLength": 1
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "tracks",
+        "when",
+        "disposition"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "disposition": {
+                "const": "KEEP_MAINTAINED"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "mode_class"
+            ]
+          },
+          "else": {
+            "not": {
+              "required": [
+                "mode_class"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "FactExit": {
+      "type": "object",
+      "properties": {
+        "fact": {
+          "type": "string",
+          "minLength": 1
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "fact"
+      ],
+      "additionalProperties": false
+    },
+    "TemporalForm": {
+      "enum": [
+        "EVENT",
+        "TRANSIENT",
+        "SUSTAINED",
+        "DELIBERATIVE",
+        "IDLE"
+      ]
+    },
+    "Layer": {
+      "enum": [
+        "S1",
+        "S2",
+        "S0",
+        "MON"
+      ]
+    },
+    "InfoCode": {
+      "enum": [
+        "V",
+        "G",
+        "F",
+        "P",
+        "T",
+        "Q"
+      ]
+    },
+    "TrackId": {
+      "enum": [
+        "E",
+        "LA",
+        "RA",
+        "LH",
+        "RH",
+        "W",
+        "L"
+      ]
+    },
+    "TrackRule": {
+      "type": "object",
+      "properties": {
+        "track": {
+          "$ref": "#/$defs/TrackId"
+        },
+        "access": {
+          "enum": [
+            "OBSERVE",
+            "DRIVE",
+            "DEPEND",
+            "TAKEOVER",
+            "MAINTAINED"
+          ]
+        },
+        "optional": {
+          "type": "boolean"
+        },
+        "when": {
+          "type": "object",
+          "properties": {
+            "side": {
+              "enum": [
+                "LEFT",
+                "RIGHT"
+              ]
+            },
+            "phase": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            },
+            "feature": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            }
+          },
+          "additionalProperties": false
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "track",
+        "access",
+        "optional",
+        "when"
+      ],
+      "additionalProperties": false,
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "track": {
+                "const": "E"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "access": {
+                "const": "OBSERVE"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "Tracks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TrackRule"
+      },
+      "uniqueItems": true
+    },
+    "TrackSet": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/TrackId"
+      },
+      "uniqueItems": true
+    },
+    "Contact": {
+      "type": "object",
+      "properties": {
+        "regime": {
+          "enum": [
+            "NONE",
+            "MAKING",
+            "SUSTAINED",
+            "CONSTRAINED",
+            "BREAKING"
+          ]
+        },
+        "payload": {
+          "enum": [
+            "NONE",
+            "ACQUIRE",
+            "CARRY",
+            "RELEASE"
+          ]
+        },
+        "qualifier": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "regime",
+        "payload"
+      ],
+      "additionalProperties": false
+    }
+  }
+}
