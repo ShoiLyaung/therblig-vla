@@ -44,7 +44,8 @@ Runtime ⇄ S0      reserve grant / masked chunks / measured state / disposition
 Runtime ⇄ Model   condition / bounded completion / local action proposal
 S1 → S2           progress / terminal result / observation evidence
 Monitor → S0      local protection
-Monitor → S2      observation / event / interrupt
+S2 → Monitor      phase brief / refresh / end
+Monitor → S2      observation / Event with interrupt
 ```
 
 S0 状态变化可使运行中的 S1 能力正常停止或触发保护收口。
@@ -54,6 +55,8 @@ S2 根据用户意图和新鲜事实选择是否继续、重观测或恢复。 [
 ## 能力卡与策略注册
 
 ### 自目录生成
+
+S2 依据能力卡和冻结调用签发阶段简报，先推后派。S1 继续执行本地身份、接触和授权守卫，并以 Execution 报告受理。封装能力以外部可观测的完整调用为边界，覆盖内部阶段的保守监测包络；若无法用外部观测验证，须另选可安全覆盖的变体或展开为叶节点。
 
 已实现且通过适用性验证的能力才进入对外发现列表。
 先读 `catalog_revision` 及条目的 `realization`，选择模板和组合形态。
@@ -74,20 +77,20 @@ S2 根据用户意图和新鲜事实选择是否继续、重观测或恢复。 [
 | `open_drawer` | 封装操作的功能效果，声明机构自由度与开度标准 | 记录达到开度、接触和保持范围 |
 | 宽泛装配目标 | 发布 `EXPANDABLE` 的效果和约束 | S2 展开后才派发子能力 |
 
-`g1-inspire@2` 的 `left.hand.force`、`right.hand.force` 各发布六路电缸尾部轴向载荷计数。`*.hand.current` 单独发布 mA，两手的 `*.hand.tactile` 阵列均不可用。实际接触位置须从视觉、几何或独立定位传感器取得。
+`g1-inspire@3` 的 `left.hand.force`、`right.hand.force` 各发布六路电缸尾部轴向载荷计数。`*.hand.current` 单独发布 mA，两手的 `*.hand.tactile` 阵列均不可用。实际接触位置须从视觉、几何或独立定位传感器取得。
 固定头相机的视界可能要求主动换视角，额外写轨在受理前声明。
 跨策略替换时重新检查动作归一化、参考系、轴排序和模型版本。 [本体档案样例](../../vla-harness/contracts/v1/examples/body-profile.g1-inspire.json)
 
 ### 证据要求如何实例化
 
-S1 将 `hand-actuator-axial-force@1` 的有序通道、六项轴角色映射及精确原始范围发布在修订 2 的卡中。每个通道的被测资源必须是绑定的手，实轴与该资源的 `axis_roles` 一一对应。`thumb_bend` 对应拇指弯曲角色 `thumb_flex`。只有六路完整、互异、类型为整数且每路范围恰为 0–1000 count，才接受该直接流。注册和实际运行绑定使用同一比较。
+S1 将 `hand-actuator-axial-force@1` 的有序通道、六项轴角色映射及精确原始范围发布在修订 3 的卡中。每个通道的被测资源必须是绑定的手，实轴与该资源的 `axis_roles` 一一对应。`thumb_bend` 对应拇指弯曲角色 `thumb_flex`。只有六路完整、互异、类型为整数且每路范围恰为 0–1000 count，才接受该直接流。注册和实际运行绑定使用同一比较。
 四张示例卡均用必需前置条件 `generic/contact_evidence_available@2(hand, primary, fallbacks)` 表达首选与候补。示例中的 `max_age_ms: 250` 是说明契约形状的占位值，部署时按本机实测与任务包络标定，它不声明传感器刷新率。
 S1 优先选有效的首选流，将来源、路径和生效修订记入证据。绝对 N 需要本机该手、通道、校准模型和接触工况匹配的 `validation_record_ref`；第三方系数仅作参考。代理必须在卡的允许列表中，状态为 `VALIDATED`，且批准记录可核验。当前候补均待验证。无名指、小指和拇指旋转未标定时只用相对空载的计数判据。
 [闭合能力卡](../../vla-harness/contracts/v1/examples/capability.acquire-object.json) · [搬运能力卡](../../vla-harness/contracts/v1/examples/capability.move-payload.json)
 
 ### 样例调用如何取得资源
 
-样例 `inv.r1.01` 固定 `policy.local` 的 `tvla.acquire_object` 修订 2 及其摘要。运行和取消快照均经同一 `invocation_id` 继承此绑定。
+样例 `inv.r1.01` 固定 `policy.local` 的 `tvla.acquire_object` 修订 3 及其摘要。运行和取消快照均经同一 `invocation_id` 继承此绑定。
 `params.target_id` 为 `cup.red`，先核对它与 `targets` 中同场景实例一致。
 输入的框位于相机坐标系，三维位置在桌面参考系，观测带源和采集时刻。
 调用提供蓝杯的排除引用，运行时复核近期轨迹是否仍朝获准对象。
@@ -239,7 +242,7 @@ Result 记录 `acquired_resources` 和 S0 认证的资源历史，包含已释�
 收口给出 `terminal_state`、原因码、完成时刻、局部已报告的效果和证据。
 `resource_dispositions` 与控制器停稳引用提供清晰交接。
 目标保持、接合状态或支撑位置如果可继续观察，应提供后继技能可复核的证据。
-[S0 与 Monitor 发布状态](../../docs/design/s0-and-monitor.md)
+[S0 控制状态与 Monitor 观测、中断](../../docs/design/s0-and-monitor.md)
 
 ## 原子、封装和专家路由
 

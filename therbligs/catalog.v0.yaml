@@ -1,9 +1,17 @@
 # 机读事实源。具体变体按 when 绑定侧别和可选轨，同一轨的候选访问不同时生效。
-catalog_revision: "0.1.0"
-body_profile: g1-inspire@2
+catalog_revision: "0.2.0"
+body_profile: g1-inspire@3
 global_modes: {"continuous": ["BALANCE"], "on_protection": ["PROTECTIVE"]}
 rows:
   - code: SH
+    monitoring:
+      mode: TEMPLATES
+      templates:
+        - {"kind_id": "generic/target_identity@1", "required": false, "bind": "target_params / forbidden_targets"}
+        - {"kind_id": "generic/motion_envelope@1", "required": false, "bind": "search.viewpoint_motion"}
+        - {"kind_id": "generic/posture_balance@1", "required": false, "bind": "approved.support"}
+        - {"kind_id": "generic/people_workspace@1", "required": true, "bind": "approved.workspace"}
+        - {"kind_id": "generic/progress_duration@1", "required": true, "bind": "phase.deadline"}
     name: {"en": "Search", "zh": "寻找"}
     source:
       begin: "眼或手开始寻物"
@@ -32,6 +40,9 @@ rows:
       - {"fact": "candidate_observations"}
 
   - code: FD
+    monitoring:
+      mode: PARENT
+      templates: []
     name: {"en": "Find", "zh": "发现"}
     source:
       begin: "搜索成功定位的瞬间"
@@ -53,6 +64,14 @@ rows:
       - {"fact": "target_localized", "note": "target_localized 点可来自 S1 Result；MON 可发佐证，S2 更新 Context。"}
 
   - code: ST
+    monitoring:
+      mode: TEMPLATES
+      templates:
+        - {"kind_id": "generic/target_identity@1", "required": true, "bind": "candidate.identity"}
+        - {"kind_id": "generic/motion_envelope@1", "required": false, "bind": "approved.motion"}
+        - {"kind_id": "generic/contact_force_envelope@1", "required": false, "bind": "bound_hand.contact"}
+        - {"kind_id": "generic/people_workspace@1", "required": false, "bind": "approved.workspace"}
+        - {"kind_id": "generic/progress_duration@1", "required": true, "bind": "phase.deadline"}
     name: {"en": "Select", "zh": "选定"}
     source:
       begin: "候选可区分并开始对照"
@@ -79,6 +98,15 @@ rows:
       - {"tracks": ["E", "LA", "RA", "LH", "RH"], "when": "if_bound", "disposition": "RELEASED"}
 
   - code: G
+    monitoring:
+      mode: TEMPLATES
+      templates:
+        - {"kind_id": "generic/target_identity@1", "required": true, "bind": "target_params / forbidden_targets"}
+        - {"kind_id": "generic/motion_envelope@1", "required": true, "bind": "approved.motion"}
+        - {"kind_id": "generic/posture_balance@1", "required": true, "bind": "approved.support"}
+        - {"kind_id": "generic/contact_force_envelope@1", "required": true, "bind": "hand.closure_position_and_axial_load"}
+        - {"kind_id": "generic/people_workspace@1", "required": true, "bind": "approved.workspace"}
+        - {"kind_id": "generic/progress_duration@1", "required": true, "bind": "phase.deadline"}
     name: {"en": "Grasp", "zh": "抓取"}
     source:
       begin: "手开始取得控制"
@@ -130,6 +158,14 @@ rows:
       - {"tracks": ["LH", "RH"], "when": "control_acquired", "disposition": "KEEP_MAINTAINED", "mode_class": "RETENTION"}
 
   - code: H
+    monitoring:
+      mode: TEMPLATES
+      templates:
+        - {"kind_id": "generic/target_identity@1", "required": false, "bind": "target_params / forbidden_targets"}
+        - {"kind_id": "generic/posture_balance@1", "required": false, "bind": "approved.support"}
+        - {"kind_id": "generic/contact_force_envelope@1", "required": true, "bind": "hand.retention_and_slip"}
+        - {"kind_id": "generic/people_workspace@1", "required": true, "bind": "approved.workspace"}
+        - {"kind_id": "generic/progress_duration@1", "required": false, "bind": "phase.deadline"}
     name: {"en": "Hold", "zh": "保持"}
     source:
       begin: "抓稳后静态持物"
@@ -157,6 +193,17 @@ rows:
       - {"tracks": ["LA", "RA"], "when": "fixture_role_bound", "disposition": "KEEP_MAINTAINED", "mode_class": "POSE_HOLD"}
 
   - code: TL
+    monitoring:
+      mode: TEMPLATES
+      templates:
+        - {"kind_id": "generic/target_identity@1", "required": true, "bind": "target_params / forbidden_targets"}
+        - {"kind_id": "generic/motion_envelope@1", "required": true, "bind": "payload.swept_volume"}
+        - {"kind_id": "generic/posture_balance@1", "required": true, "bind": "approved.support"}
+        - {"kind_id": "generic/contact_force_envelope@1", "required": true, "bind": "dependent_hand.slip_or_drop"}
+        - {"kind_id": "generic/people_workspace@1", "required": true, "bind": "approved.workspace"}
+        - {"kind_id": "generic/progress_duration@1", "required": true, "bind": "phase.deadline"}
+      variant_overrides:
+        - {"variant": "move_payload_guarded_drawer", "kind_id": "generic/motion_envelope@1", "bind": "drawer.guarded_sweep"}
     name: {"en": "Transport Loaded", "zh": "载物移动"}
     source:
       begin: "抓稳后开始移动载荷"
@@ -206,6 +253,15 @@ rows:
       - {"tracks": ["L"], "when": "if_bound", "disposition": "KEEP_MAINTAINED", "mode_class": "BALANCE"}
 
   - code: TE
+    monitoring:
+      mode: TEMPLATES
+      templates:
+        - {"kind_id": "generic/target_identity@1", "required": false, "bind": "target_params / forbidden_targets"}
+        - {"kind_id": "generic/motion_envelope@1", "required": true, "bind": "approved.motion"}
+        - {"kind_id": "generic/posture_balance@1", "required": true, "bind": "approved.support"}
+        - {"kind_id": "generic/contact_force_envelope@1", "required": true, "bind": "empty_hand.unexpected_contact"}
+        - {"kind_id": "generic/people_workspace@1", "required": true, "bind": "approved.workspace"}
+        - {"kind_id": "generic/progress_duration@1", "required": true, "bind": "phase.deadline"}
     name: {"en": "Transport Empty", "zh": "空手移动"}
     source:
       begin: "放手后或选定目标后开始空手移动"
@@ -233,6 +289,15 @@ rows:
       - {"fact": "unloaded_entry_pose"}
 
   - code: P
+    monitoring:
+      mode: TEMPLATES
+      templates:
+        - {"kind_id": "generic/target_identity@1", "required": true, "bind": "target_params / forbidden_targets"}
+        - {"kind_id": "generic/motion_envelope@1", "required": true, "bind": "current_use.alignment"}
+        - {"kind_id": "generic/posture_balance@1", "required": true, "bind": "approved.support"}
+        - {"kind_id": "generic/contact_force_envelope@1", "required": true, "bind": "bound_hand.contact"}
+        - {"kind_id": "generic/people_workspace@1", "required": true, "bind": "approved.workspace"}
+        - {"kind_id": "generic/progress_duration@1", "required": true, "bind": "phase.deadline"}
     name: {"en": "Position", "zh": "对位"}
     source:
       begin: "开始调整当前使用姿态"
@@ -267,6 +332,15 @@ rows:
       - {"fact": "alignment_for_current_use"}
 
   - code: A
+    monitoring:
+      mode: TEMPLATES
+      templates:
+        - {"kind_id": "generic/target_identity@1", "required": true, "bind": "target_params / forbidden_targets"}
+        - {"kind_id": "generic/motion_envelope@1", "required": true, "bind": "approved.motion"}
+        - {"kind_id": "generic/posture_balance@1", "required": true, "bind": "approved.support"}
+        - {"kind_id": "generic/contact_force_envelope@1", "required": true, "bind": "mating.jam_or_load"}
+        - {"kind_id": "generic/people_workspace@1", "required": true, "bind": "approved.workspace"}
+        - {"kind_id": "generic/progress_duration@1", "required": true, "bind": "phase.deadline"}
     name: {"en": "Assemble", "zh": "装配"}
     source:
       begin: "两个或多个部件开始接合"
@@ -296,6 +370,15 @@ rows:
       - {"fact": "joint_evidence"}
 
   - code: U
+    monitoring:
+      mode: TEMPLATES
+      templates:
+        - {"kind_id": "generic/target_identity@1", "required": true, "bind": "target_params / forbidden_targets"}
+        - {"kind_id": "generic/motion_envelope@1", "required": true, "bind": "tool.swept_volume_and_tilt"}
+        - {"kind_id": "generic/posture_balance@1", "required": true, "bind": "approved.support"}
+        - {"kind_id": "generic/contact_force_envelope@1", "required": true, "bind": "bound_hand.contact"}
+        - {"kind_id": "generic/people_workspace@1", "required": true, "bind": "approved.workspace"}
+        - {"kind_id": "generic/progress_duration@1", "required": true, "bind": "phase.deadline"}
     name: {"en": "Use", "zh": "操作"}
     source:
       begin: "工具或控件开始发挥预定功能"
@@ -348,6 +431,15 @@ rows:
       - {"fact": "functional_effect"}
 
   - code: DA
+    monitoring:
+      mode: TEMPLATES
+      templates:
+        - {"kind_id": "generic/target_identity@1", "required": true, "bind": "target_params / forbidden_targets"}
+        - {"kind_id": "generic/motion_envelope@1", "required": true, "bind": "separation.rebound"}
+        - {"kind_id": "generic/posture_balance@1", "required": true, "bind": "approved.support"}
+        - {"kind_id": "generic/contact_force_envelope@1", "required": true, "bind": "separation.unloading"}
+        - {"kind_id": "generic/people_workspace@1", "required": true, "bind": "approved.workspace"}
+        - {"kind_id": "generic/progress_duration@1", "required": true, "bind": "phase.deadline"}
     name: {"en": "Disassemble", "zh": "拆卸"}
     source:
       begin: "对接合件或夹持件开始解离"
@@ -379,6 +471,15 @@ rows:
       - {"fact": "separation_evidence"}
 
   - code: I
+    monitoring:
+      mode: TEMPLATES
+      templates:
+        - {"kind_id": "generic/target_identity@1", "required": true, "bind": "inspection.standard_and_subject"}
+        - {"kind_id": "generic/motion_envelope@1", "required": false, "bind": "approved.motion"}
+        - {"kind_id": "generic/posture_balance@1", "required": false, "bind": "approved.support"}
+        - {"kind_id": "generic/contact_force_envelope@1", "required": false, "bind": "bound_hand.contact"}
+        - {"kind_id": "generic/people_workspace@1", "required": false, "bind": "approved.workspace"}
+        - {"kind_id": "generic/progress_duration@1", "required": true, "bind": "phase.deadline"}
     name: {"en": "Inspect", "zh": "检验"}
     source:
       begin: "物品首次被拿起或看到"
@@ -406,6 +507,17 @@ rows:
       - {"fact": "measurement_against_standard"}
 
   - code: PP
+    monitoring:
+      mode: TEMPLATES
+      templates:
+        - {"kind_id": "generic/target_identity@1", "required": true, "bind": "next_use.support_region"}
+        - {"kind_id": "generic/motion_envelope@1", "required": true, "bind": "approved.motion"}
+        - {"kind_id": "generic/posture_balance@1", "required": true, "bind": "approved.support"}
+        - {"kind_id": "generic/contact_force_envelope@1", "required": true, "bind": "bound_hand.contact"}
+        - {"kind_id": "generic/people_workspace@1", "required": true, "bind": "approved.workspace"}
+        - {"kind_id": "generic/progress_duration@1", "required": true, "bind": "phase.deadline"}
+      variant_overrides:
+        - {"variant": "stage_for_next_use_guarded_drawer", "kind_id": "generic/people_workspace@1", "bind": "drawer.guarded_workspace"}
     name: {"en": "Pre-Position", "zh": "预置"}
     source:
       begin: "为下一次使用开始摆放"
@@ -458,6 +570,17 @@ rows:
       - {"fact": "next_use_pose"}
 
   - code: RL
+    monitoring:
+      mode: TEMPLATES
+      templates:
+        - {"kind_id": "generic/target_identity@1", "required": true, "bind": "target_params / forbidden_targets"}
+        - {"kind_id": "generic/motion_envelope@1", "required": true, "bind": "approved.motion"}
+        - {"kind_id": "generic/posture_balance@1", "required": true, "bind": "approved.support"}
+        - {"kind_id": "generic/contact_force_envelope@1", "required": true, "bind": "support.transfer_and_unloading"}
+        - {"kind_id": "generic/people_workspace@1", "required": true, "bind": "approved.workspace"}
+        - {"kind_id": "generic/progress_duration@1", "required": true, "bind": "phase.deadline"}
+      variant_overrides:
+        - {"variant": "release_to_support_guarded_drawer", "kind_id": "generic/motion_envelope@1", "bind": "drawer.guarded_withdrawal"}
     name: {"en": "Release Load", "zh": "卸载"}
     source:
       begin: "到达目的地并开始减小握持"
@@ -506,6 +629,13 @@ rows:
       - {"fact": "released"}
 
   - code: UD
+    monitoring:
+      mode: TEMPLATES
+      templates:
+        - {"kind_id": "generic/posture_balance@1", "required": true, "bind": "approved.support"}
+        - {"kind_id": "generic/contact_force_envelope@1", "required": false, "bind": "bound_hand.contact"}
+        - {"kind_id": "generic/people_workspace@1", "required": true, "bind": "approved.workspace"}
+        - {"kind_id": "generic/progress_duration@1", "required": true, "bind": "barrier.deadline"}
     name: {"en": "Unavoidable Delay", "zh": "不可避免的等待"}
     source:
       begin: "某轨停止活动"
@@ -533,6 +663,10 @@ rows:
       - {"fact": "barrier_resolved"}
 
   - code: AD
+    monitoring:
+      mode: TEMPLATES
+      templates:
+        - {"kind_id": "generic/progress_duration@1", "required": false, "bind": "idle.stall"}
     name: {"en": "Avoidable Delay", "zh": "可避免的等待"}
     source:
       begin: "可控原因使该轨停滞"
@@ -559,6 +693,9 @@ rows:
       - {"fact": "idle_cause_observed", "note": "记录停滞与归因；调度修正由 S2 决定。"}
 
   - code: PN
+    monitoring:
+      mode: BASELINE
+      templates: []
     name: {"en": "Plan", "zh": "规划"}
     source:
       begin: "出现待决问题"
@@ -579,6 +716,14 @@ rows:
       - {"fact": "decision_recorded", "note": "记录决策与版本；已有身体活动可持续。"}
 
   - code: R
+    monitoring:
+      mode: TEMPLATES
+      templates:
+        - {"kind_id": "generic/motion_envelope@1", "required": true, "bind": "rest.stationary"}
+        - {"kind_id": "generic/posture_balance@1", "required": true, "bind": "approved.support"}
+        - {"kind_id": "generic/contact_force_envelope@1", "required": true, "bind": "rest.unloaded"}
+        - {"kind_id": "generic/people_workspace@1", "required": true, "bind": "approved.workspace"}
+        - {"kind_id": "generic/progress_duration@1", "required": false, "bind": "phase.deadline"}
     name: {"en": "Rest for overcoming fatigue", "zh": "休息恢复"}
     source:
       begin: "开始安排或主动休息"
@@ -606,6 +751,15 @@ rows:
       - {"fact": "resume_authorization"}
 
   - code: x.locomote
+    monitoring:
+      mode: TEMPLATES
+      templates:
+        - {"kind_id": "generic/target_identity@1", "required": false, "bind": "target_params / forbidden_targets"}
+        - {"kind_id": "generic/motion_envelope@1", "required": true, "bind": "gait.heading_and_corridor"}
+        - {"kind_id": "generic/posture_balance@1", "required": true, "bind": "gait.foot_support"}
+        - {"kind_id": "generic/contact_force_envelope@1", "required": false, "bind": "bound_hand.contact"}
+        - {"kind_id": "generic/people_workspace@1", "required": true, "bind": "approved.workspace"}
+        - {"kind_id": "generic/progress_duration@1", "required": true, "bind": "phase.deadline"}
     name: {"en": "Locomotion", "zh": "行走"}
     source:
       begin: "受理步态目标后启动位移"

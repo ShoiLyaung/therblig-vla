@@ -207,6 +207,67 @@
         "contact": {
           "$ref": "#/$defs/Contact"
         },
+        "monitoring": {
+          "type": "object",
+          "properties": {
+            "mode": {"enum": ["TEMPLATES", "PARENT", "BASELINE"]},
+            "templates": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "kind_id": {
+                    "enum": [
+                      "generic/target_identity@1",
+                      "generic/motion_envelope@1",
+                      "generic/posture_balance@1",
+                      "generic/contact_force_envelope@1",
+                      "generic/people_workspace@1",
+                      "generic/progress_duration@1"
+                    ]
+                  },
+                  "required": {"type": "boolean"},
+                  "bind": {"type": "string", "minLength": 1}
+                },
+                "required": ["kind_id", "required", "bind"],
+                "additionalProperties": false
+              },
+              "uniqueItems": true
+            },
+            "variant_overrides": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "variant": {"type": "string", "minLength": 1},
+                  "kind_id": {
+                    "enum": [
+                      "generic/target_identity@1",
+                      "generic/motion_envelope@1",
+                      "generic/posture_balance@1",
+                      "generic/contact_force_envelope@1",
+                      "generic/people_workspace@1",
+                      "generic/progress_duration@1"
+                    ]
+                  },
+                  "bind": {"type": "string", "minLength": 1}
+                },
+                "required": ["variant", "kind_id", "bind"],
+                "additionalProperties": false
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": ["mode", "templates"],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "if": {"properties": {"mode": {"const": "TEMPLATES"}}, "required": ["mode"]},
+              "then": {"properties": {"templates": {"minItems": 1}}, "required": ["templates"]},
+              "else": {"properties": {"templates": {"maxItems": 0}}, "required": ["templates"]}
+            }
+          ]
+        },
         "realization": {
           "type": "object",
           "properties": {
@@ -399,6 +460,7 @@
         "information_optional",
         "tracks",
         "contact",
+        "monitoring",
         "realization",
         "label",
         "train_mask",
@@ -620,7 +682,7 @@
           "properties": {
             "binding": {"const": "EACH_BOUND_RESOURCE"},
             "resource_kind": {"enum": ["MANIPULATOR", "END_EFFECTOR", "TORSO", "SUPPORT", "SENSOR"]},
-            "information_kind": {"enum": ["VISUAL_SEMANTIC", "POSE", "FORCE_TACTILE", "PROPRIOCEPTION", "TASK_CONTEXT", "REFERENCE_STANDARD"]},
+            "information_kind": {"enum": ["VISUAL_SEMANTIC", "POSE", "FORCE_TACTILE", "PROPRIOCEPTION", "TASK_CONTEXT", "REFERENCE_STANDARD", "INERTIAL", "AUDIO", "POINT_CLOUD", "THERMAL", "DEPTH"]},
             "measurement_method": {
               "enum": ["DEDICATED_SENSOR", "ACTUATOR_CURRENT_PROXY", "MODEL_ESTIMATE", "UNSPECIFIED"]
             },
