@@ -50,7 +50,7 @@ Monitor → S2      observation / Event with interrupt
 
 S0 状态变化可使运行中的 S1 能力正常停止或触发保护收口。
 S1 返回已执行的部分效果和证据。
-S2 根据用户意图和新鲜事实选择是否继续、重观测或恢复。 [协议 v1](../../vla-harness/docs/protocol-v1.md)
+S2 根据用户意图和新鲜事实选择是否继续、重观测或恢复。 [协议 v1](../../policy-harness/docs/protocol-v1.md)
 
 ## 能力卡与策略注册
 
@@ -79,14 +79,14 @@ S2 依据能力卡和冻结调用签发阶段简报，先推后派。S1 继续�
 
 `g1-inspire@3` 的 `left.hand.force`、`right.hand.force` 各发布六路电缸尾部轴向载荷计数。`*.hand.current` 单独发布 mA，两手的 `*.hand.tactile` 阵列均不可用。实际接触位置须从视觉、几何或独立定位传感器取得。
 固定头相机的视界可能要求主动换视角，额外写轨在受理前声明。
-跨策略替换时重新检查动作归一化、参考系、轴排序和模型版本。 [本体档案样例](../../vla-harness/contracts/v1/examples/body-profile.g1-inspire.json)
+跨策略替换时重新检查动作归一化、参考系、轴排序和模型版本。 [本体档案样例](../../policy-harness/contracts/v1/examples/body-profile.g1-inspire.json)
 
 ### 证据要求如何实例化
 
 S1 将 `hand-actuator-axial-force@1` 的有序通道、六项轴角色映射及精确原始范围发布在修订 3 的卡中。每个通道的被测资源必须是绑定的手，实轴与该资源的 `axis_roles` 一一对应。`thumb_bend` 对应拇指弯曲角色 `thumb_flex`。只有六路完整、互异、类型为整数且每路范围恰为 0–1000 count，才接受该直接流。注册和实际运行绑定使用同一比较。
 四张示例卡均用必需前置条件 `generic/contact_evidence_available@2(hand, primary, fallbacks)` 表达首选与候补。示例中的 `max_age_ms: 250` 是说明契约形状的占位值，部署时按本机实测与任务包络标定，它不声明传感器刷新率。
 S1 优先选有效的首选流，将来源、路径和生效修订记入证据。绝对 N 需要本机该手、通道、校准模型和接触工况匹配的 `validation_record_ref`；第三方系数仅作参考。代理必须在卡的允许列表中，状态为 `VALIDATED`，且批准记录可核验。当前候补均待验证。无名指、小指和拇指旋转未标定时只用相对空载的计数判据。
-[闭合能力卡](../../vla-harness/contracts/v1/examples/capability.acquire-object.json) · [搬运能力卡](../../vla-harness/contracts/v1/examples/capability.move-payload.json)
+[闭合能力卡](../../policy-harness/contracts/v1/examples/capability.acquire-object.json) · [搬运能力卡](../../policy-harness/contracts/v1/examples/capability.move-payload.json)
 
 ### 样例调用如何取得资源
 
@@ -98,7 +98,7 @@ S1 优先选有效的首选流，将来源、路径和生效修订记入证据�
 S1 查本体档案确认 RH 的安装父节点是 RA。绑定换成 LH 时，即使两项资源类型正确并处于同一稳定域，也拒绝本次配对。
 S0 在本体版本、保护 epoch 和工况通过后激活 `hand.acquire_slow`，先确认接触前限速已在本地控制器生效，再放行首个闭合块。封装技能内如需主动闭合也使用此局部阶段。
 握稳后在同一控制边界将 RH 交给 `hand.retain` 并承接限速；此次臂与相机访问按卡片结清。
-[抓取红杯的调用样例](../../vla-harness/contracts/v1/examples/invocation.pick-red-cup.json)
+[抓取红杯的调用样例](../../policy-harness/contracts/v1/examples/invocation.pick-red-cup.json)
 
 后继搬运为新调用，手的角色变为 `DEPEND`，支撑角色为 `MAINTAINED`。
 Runtime 从 `handoff_refs` 定位保持令牌，再检查它所指对象与目标参数一致。
@@ -141,7 +141,7 @@ infer(conditioning, observation_window, latent_state) ->
 4. 仅首次受理流程核验卡及 schema 摘要、本体、参数、目标与禁选、角色关系、剩余时限、实时前置条件和令牌。`POST /v1/executions` 在预留前拒绝 `PREDICTION` 及 `EXPANDABLE`，并保存拒绝原因。
 5. 持久发布受理映射，再用同一 `execution_id` 向 S0 幂等申请整组授权。预留和激活时均核对请求冻结的保护代际；激活还需核对取消、依赖和绝对截止。失败时按原句柄核算实际取得项。
 6. 调用方时钟误差导致无法证明仍在窗口内时拒绝启动。重发不延长 `start_within_ms`。S2 对丢失回执用四态 lookup 和核心只读 S0 证据对账；只有截止后重新取得覆盖原调用窗口的权威 `ABSENT` 才可排除迟到启动。
-[调用与取消约定](../../vla-harness/docs/protocol-v1.md)
+[调用与取消约定](../../policy-harness/docs/protocol-v1.md)
 
 ### 资源角色映射
 
@@ -216,7 +216,7 @@ S0 在实际消费时再次核对，代际变化即丢弃已排队块。停稳�
 
 运行时先评估 capability 局部完成条件和 S0 返回的实时状态。
 以完成头作为当前技能段的线索，再核对对象、接触或目标区域的测量。
-应用 [协议状态机](../../vla-harness/docs/protocol-v1.md) 记录正常完成、超时和取消。
+应用 [协议状态机](../../policy-harness/docs/protocol-v1.md) 记录正常完成、超时和取消。
 HTTP 取消要求独立幂等键。同一执行的后续取消请求合并到已获胜的取消记录。只有执行终态先于任何取消受理才记 `TOO_LATE`。
 停稳证据覆盖全部资源时允许 `COMPLETED`。`FAILED + ACCEPTED` 保留真实激活历史；未激活时省略 `started_at`。整体 `stable=false` 时按 S0 逐资源记录处理，未结清项隔离，已结清项保留原处置。
 Result 记录 `acquired_resources` 和 S0 认证的资源历史，包含已释放的临时访问与共享读取。对每个实际取得的 ID 恰好输出一个处置，附 `s0_record_ref`、`final_owner`。转移还需接收方和新代际，维持还需令牌。
@@ -262,7 +262,7 @@ S2 提供抽屉引用和允许资源。样例把开度要求放在能力效果�
 S1 在接近、约束操作和停止间按局部条件切换。
 执行结束后若还需保持手柄，结果带当前接触和对应维持令牌。
 抽屉开度与后续右臂路径是否可用由 S2 用新证据验证。
-[抽屉能力卡](../../vla-harness/contracts/v1/examples/capability.open-drawer.json) · [双手任务走通](../../docs/design/walkthroughs.md)
+[抽屉能力卡](../../policy-harness/contracts/v1/examples/capability.open-drawer.json) · [双手任务走通](../../docs/design/walkthroughs.md)
 
 协调扫帚与簸箕的能力可在一个调用内用已验证的专家或 MoE 处理相对位姿。
 资源合同在调用开始前包含两臂及需协助的腰，手部保持可作为依赖输入。

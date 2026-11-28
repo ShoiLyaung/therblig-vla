@@ -14,7 +14,7 @@
 
 [机读目录](../therbligs/catalog.v0.yaml) 记录 `catalog_revision`、本体引用、全局模式和逐行动素属性。
 [原文边界](therblig-analysis.md) 解释历史定义与机器人补充。
-模板绑定和数据接口位于 S1 侧。S2 消费 [协议 v1](../../vla-harness/docs/protocol-v1.md) 的能力卡。
+模板绑定和数据接口位于 S1 侧。S2 消费 [协议 v1](../../policy-harness/docs/protocol-v1.md) 的能力卡。
 低层控制与保护路径见 [S0 与 Monitor](../../docs/design/s0-and-monitor.md)。
 
 | 目录字段 | 工具投影 | 标注投影 | S0 投影 | 监测投影 |
