@@ -4,23 +4,24 @@
 
 ## 现状
 
-**全部为空骨架，尚未实现。** 本包只有 11 个空的 `__init__.py`（包根加 10 个子包），没有任何类、函数、配置或测试。下文的职责都出自 [S1 设计](../../docs/s1-design.md)，描述的是规划，不是现状。
+本包版本为 `0.1.0`。第一阶段已实现 `semantics/` 的目录加载与四类离线投影，以及 `protocol/` 的 v1 契约读取与锁校验。其余八个子包保留 [S1 设计](../../docs/s1-design.md) 中的接口位置。
 
 ## 模块职责
 
 S1 设计「组件和端口」原文：S1 接收结构化子任务，将其转为局部技能，根据观测控制已获授权的轨。S2 授予目标与约束，S0 授予实际写资源并负责最终控制。S1 每次启动将策略版本、本体、资源和证据要求固定到一次执行。
 
-## 子包规划
+## 子包索引
 
 S1 设计「组件和端口」表按目录名列出设计职责，下表按名称对应到本包子包。该表的 `therbligs/` 一行对应仓库根的 [therbligs/](../../therbligs/CLAUDE.md)，不在本包内。
 
 | 子包 | 设计职责 | 输入和输出 | 现状 |
 |---|---|---|---|
-| `semantics/` | 模板与目录投影 | 本体支持、目标参数、前置条件、效果和证据标准 | 空 `__init__.py` |
+| `semantics/` | 模板与目录投影 | 目录、本体与选择条件 → 卡片语义、分轨、维持状态和监测需求 | 已实现 A–D 投影 |
 | `policies/` | `BaseVLAPolicy` 适配与注册 | 模型版本、动作表示、可用能力和模态 | 空 `__init__.py` |
 | `inference/` | 条件编码和动作块解码 | 目标、观察、有效掩码和局部进度 | 空 `__init__.py` |
 | `runtime/` | 执行账本、S0 控制会话、停止和终态回报 | Invocation、grant、控制器处置和 Result | 空 `__init__.py` |
-| `protocol/`、`api/` | v1 对象映射、查询和 HTTP 服务入口 | 能力发现、受理、状态、取消与可选预测 | 均为空 `__init__.py` |
+| `protocol/` | 公共契约读取 | 契约目录、OpenAPI 版本与 SHA-256 锁 | 已实现按需读取和整树校验 |
+| `api/` | HTTP 服务入口 | 能力发现、受理、状态、取消与可选预测 | 空 `__init__.py` |
 | `environments/` | 设备、仿真和 S0 接口适配 | 已授权控制目标、实测状态和本体特性 | 空 `__init__.py` |
 | `datasets/`、`training/`、`evaluation/` | 研究入口 | 离线轨迹、策略训练条件及闭环评估记录 | 均为空 `__init__.py` |
 
@@ -34,11 +35,11 @@ S1 设计中适用于整个包的约束（原文摘录）：
 
 ## 入口与启动
 
-尚未实现。仓内没有 `__main__`、服务启动脚本或依赖声明。S1 设计规划了两类入口：`protocol/`、`api/` 的 HTTP 服务入口，以及 `datasets/`、`training/`、`evaluation/` 的研究入口。
+从本仓根目录运行 `.venv/bin/python -m therblig_vla.protocol.lock --check` 可核对全部 49 个契约文件。Python 调用方用 `protocol.load_contracts()` 读取 schema 和示例。HTTP 服务与训练入口留在后续阶段。
 
 ## 对外接口
 
-尚未实现。设计约定如下，以[协议 v1](../../../policy-harness/docs/protocol-v1.md)为准。
+当前 Python 接口包括 `load_catalog`、`parse_body_profile`、`project_toolset`、`project_card_semantics`、`bind_invocation`、`project_s0_modes`、`project_monitoring`。本体通过参数传入投影函数。以下 HTTP 接口为设计约定，以[协议 v1](../../../policy-harness/docs/protocol-v1.md)为准。
 
 - S2 → S1 API：capability discovery / invocation / cancel / lookup（s1-design.md「数据与命令方向」）。
 - s1-design.md 正文中明确出现的 HTTP 端点只有 `POST /v1/executions`。它在预留前拒绝 `PREDICTION` 及 `EXPANDABLE`，并保存拒绝原因（「受理顺序」第 4 步）。
@@ -47,7 +48,7 @@ S1 设计中适用于整个包的约束（原文摘录）：
 
 ## 关键依赖与配置
 
-尚未实现。仓内没有 `pyproject.toml`、`requirements` 或配置文件。以下为设计中的候选，本仓尚未声明为依赖。
+依赖与工具配置见 [pyproject.toml](../../pyproject.toml)。本包要求 Python ≥3.11，运行时使用 PyYAML 和 jsonschema。`load_catalog()` 默认从源码树查找目录，调用方也可显式传入文件路径。下列策略和仿真框架仍为设计候选。
 
 - 策略基线：计划选 openpi π0.5 为基线，Isaac-GR00T N1.7 为备选（s1-design.md「模型适配端口」）。
 - 仿真接口候选为 Isaac Sim 6.2 与 Isaac Lab 3.0（s1-design.md「验收用例」）。
@@ -56,7 +57,7 @@ S1 设计中适用于整个包的约束（原文摘录）：
 
 ## 数据模型
 
-尚未实现。设计中的概念结构如下。
+`Catalog`、`Row` 和投影结果使用冻结的数据类。卡片级 `CardSelection` 指定组合形态和特征，调用级 `InvocationBinding` 选择侧别与特征。以下策略适配与动作块结构属于后续设计。
 
 模型适配端口（s1-design.md「模型适配端口」）：
 
@@ -85,12 +86,12 @@ local_chunk (概念字段)
 
 ## 测试与质量
 
-尚未实现。本包没有测试，`tests/contract/` 只有 `.gitkeep`，仓内也没有 lint 或类型检查配置。设计中可转化为测试的来源：
+在本仓根目录运行 `.venv/bin/pytest -ra`。单测覆盖严格 YAML、目录不变量、变体与四类投影。跨仓测试读取契约卡片、本体和场景 SIMO 表，逐项核对派生字段与掩码。监测证据角色须取自卡内资源角色，另可引用 `invocation`（见 policy-harness 契约测试）。后续运行时与训练测试可参考：
 
 - s1-design.md「验收用例」的 8 个用例。
 - derivations.md「训练方案和 openpi 掩码位置」：在固定 noise 和有效输入时扰动无效示范通道，比较有效维损失及梯度；测试窗口拼接处终止，以及携带时对手部输出轴的拒绝。
 
-目前唯一可运行的检查在总仓，见根级「验证」。
+开发环境、Ruff 命令及总仓联合检查见[根级验证说明](../../CLAUDE.md#验证)。
 
 ## 常见问题 (FAQ)
 
@@ -100,10 +101,17 @@ local_chunk (概念字段)
 
 ## 相关文件清单
 
-- `src/therblig_vla/__init__.py`
-- `src/therblig_vla/{api,datasets,environments,evaluation,inference,policies,protocol,runtime,semantics,training}/__init__.py`（均为空文件）
+以下包内路径相对于 `src/therblig_vla/`。设计文档路径相对于仓库根目录。
+
+- `__init__.py`
+- `_paths.py`、`_yaml.py`：源码目录定位与严格 YAML 读取。
+- `protocol/contracts.py`、`protocol/lock.py`：契约定位、版本与摘要校验。
+- `protocol/contracts_v1.lock.json`：公共契约的标签、提交、版本和文件摘要。
+- `semantics/{model,errors,loader,body,variants}.py`：冻结模型、错误层级、目录加载、本体解析与模板选择。
+- `semantics/{capability,masks,s0_modes,monitoring}.py`：A、B、C、D 的投影实现。
 - 设计依据：`docs/s1-design.md`、`docs/derivations.md`
 
 ## 变更记录 (Changelog)
 
+- 2026-11-30：补充第一阶段已实现的 Python 接口、模块索引与离线验证命令。
 - 2026-11-29 04:32:03：初始化架构扫描时创建本文件，记录各子包均为空骨架。

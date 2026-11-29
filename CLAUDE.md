@@ -12,7 +12,18 @@
 
 ## 验证
 
-在总仓使用独立虚拟环境安装 `tools/checks/requirements.txt`，并准备 Node.js。
+在本仓根目录使用 Python 3.12 创建独立开发环境并验证：
+
+```bash
+python3.12 -m venv .venv
+.venv/bin/pip install -e '.[dev]'
+.venv/bin/ruff check . && .venv/bin/ruff format --check . && .venv/bin/pytest -ra
+.venv/bin/python -m therblig_vla.protocol.lock --check
+```
+
+契约默认从 `../policy-harness/contracts/v1` 读取，也可用 `THERBLIG_VLA_CONTRACTS_DIR` 指定目录。单独检出本仓时可运行单测，依赖缺失兄弟目录的测试会说明跳过原因。显式设置的契约路径无效时，检查报错。
+
+总仓检查使用总仓独立虚拟环境和 Node.js。
 在总仓运行 `python3 tools/checks/run_all.py`，核对目录、训练掩码、D12 用例与公共契约。
 仅验证公共契约时，在总仓执行 `python3 -m pytest policy-harness/tests/contract`。
 
@@ -22,13 +33,14 @@
 
 > 变更记录：2026-11-29 04:32:03 初始化架构扫描，在上文三节之后追加以下栏目；上文内容未改动。
 > 2026-11-29 将 `docs/` 导读并入本文件「文档导读」一节，不再单设 `docs/CLAUDE.md`。
+> 2026-11-30 更新第一阶段目录投影、契约锁、开发环境和验证命令。
 
 ## 项目概览
 
 本仓为 S1 子仓。按 [S1 设计](docs/s1-design.md)，S1 接收结构化子任务，将其转为局部技能，根据观测控制已获授权的轨；S2 授予目标与约束，S0 授予实际写资源并负责最终控制。
 [机读目录](therbligs/catalog.v0.yaml)是动素属性的事实源，[推导](docs/derivations.md)规定它如何投影为 S2 能力发现、训练分轨标签、S0 维持状态与阶段监测需求。
 
-当前仓内只有设计文档、动素目录及其 schema。`src/therblig_vla/` 各子包均为空 `__init__.py`，`examples/`、`tests/contract/` 只有 `.gitkeep`。依赖声明（如 `pyproject.toml`）、运行入口和测试用例均尚未实现。
+第一阶段提供离线 Python 库。`semantics/` 严格加载目录并实现 A–D 四类投影，`protocol/` 校验公共契约版本和文件摘要。策略推理和执行服务仍处于设计阶段。
 
 ## 模块结构图
 
@@ -37,9 +49,9 @@ graph TD
     A["(根) therblig-vla"] --> B["docs"];
     A --> C["therbligs"];
     A --> D["src"];
-    D --> E["therblig_vla（空骨架）"];
+    D --> E["therblig_vla（semantics、protocol）"];
     A --> F["examples（仅 .gitkeep）"];
-    A --> G["tests/contract（仅 .gitkeep）"];
+    A --> G["tests（单测、契约与黄金样例）"];
 
     click B "#文档导读" "查看文档导读"
     click C "./therbligs/CLAUDE.md" "查看 therbligs 模块文档"
@@ -52,9 +64,12 @@ graph TD
 |---|---|---|---|
 | `docs/` | S1 接口设计、18 个动素的原文边界与系统映射、目录四类投影的推导 | 三份中文设计文档，验收清单均未勾选 | [文档导读](#文档导读) |
 | `therbligs/` | 目录数据、语义边界和模板关联 | `catalog.v0.yaml`（修订 `0.2.0`，本体 `g1-inspire@3`，19 行）与 `catalog.schema.json` | [therbligs/CLAUDE.md](therbligs/CLAUDE.md) |
-| `src/therblig_vla/` | S1 Python 包，10 个子包与 S1 设计「组件和端口」中的同名目录对应 | 空骨架，尚未实现 | [src/therblig_vla/CLAUDE.md](src/therblig_vla/CLAUDE.md) |
+| `src/therblig_vla/` | S1 Python 包 | 已实现目录投影与契约读取，其他子包保留骨架 | [包内模块索引](src/therblig_vla/CLAUDE.md) |
 | `examples/` | 仓库文档未说明 | 仅 `.gitkeep` | 无 |
-| `tests/contract/` | 仓库文档未说明 | 仅 `.gitkeep` | 无 |
+| `tests/unit/` | 目录、变体与投影 | 在本仓数据上运行 | [推导](docs/derivations.md) |
+| `tests/contract/` | 核对契约锁、版本与路径 | 对照兄弟仓契约树 | [契约锁](src/therblig_vla/protocol/contracts_v1.lock.json) |
+| `scripts/update_contracts_lock.py` | 从指定 tag 的 Git 对象生成契约锁 | `--dry-run` 输出供比较的锁内容 | [更新脚本](scripts/update_contracts_lock.py) |
+| `tests/golden/` | 核对能力卡、场景分轨和资源组合 | 两张卡的相机必需性差异登记为 ISSUE-01 | [差异登记](tests/golden/known_divergences.yaml) |
 
 ## 文档导读
 
@@ -79,4 +94,4 @@ graph TD
 
 - `.gitignore` 排除的本地路径：`/datasets/`、`/outputs/`、`/baselines/`、`/checkpoints/`、`/external/`、`/configs/local.json` 为本地数据与实验产物；`.venv*/`、各类缓存与 `build/`、`dist/` 为环境与构建产物；`.claude/plan/` 为本地规划笔记。
 - `docs/` 中以 `../../` 开头的链接指向总仓，`../../policy-harness/` 指向 S2 子仓；本仓不复制其内容。
-- 本仓暂无运行、构建或单测命令，验证按上文「验证」一节在总仓执行。
+- `pyproject.toml` 声明包依赖及 Ruff、pytest 配置。开发环境和命令见上文「验证」。
