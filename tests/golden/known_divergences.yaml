@@ -1,0 +1,2 @@
+- {issue: ISSUE-01, card: open-drawer, path: "resources[camera].required", card_value: true, projected: false}
+- {issue: ISSUE-01, card: assemble-goal, path: "resources[camera].required", card_value: true, projected: false}
