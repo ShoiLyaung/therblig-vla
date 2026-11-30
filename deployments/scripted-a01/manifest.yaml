@@ -1,0 +1,28 @@
+provider_id: therblig.scripted
+namespace: tvla
+policy_version: scripted.1
+catalog_revision: 0.2.0
+body_profile: g1-inspire@3
+profile_id: scripted-a01
+revision: '1'
+source: {kind: provider-authored-simulation, ref: 'Offline scripted provider for A01, pinned to the catalog and
+    body below.'}
+selections:
+  locate_candidates:
+    features: []
+    composition: ATOMIC
+  move_unloaded:
+    features: []
+    composition: ATOMIC
+  acquire_object:
+    features: []
+    composition: ATOMIC
+  move_payload:
+    features: [waist_assist]
+    composition: ATOMIC
+  stage_for_next_use:
+    features: [external_alignment]
+    composition: ATOMIC
+  release_to_support:
+    features: [withdraw]
+    composition: ATOMIC

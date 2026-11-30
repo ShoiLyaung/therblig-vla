@@ -1,0 +1,64 @@
+locate_candidates:
+  sha256: db050e20e331f5703b5c8ea1f392cf55522bb252115b9c7be63ed581905d6afb
+  differences:
+    slots:
+      projected:
+      - [target_identity, false]
+      - [motion_envelope, false]
+      - [posture_balance, false]
+      - [people_workspace, false]
+      - [progress_duration, false]
+      peer:
+      - [target_identity, false]
+      - [progress_duration, false]
+      issue: ISSUE-24
+move_unloaded:
+  sha256: 3e7874fe8c964b16e34ba6bd947d46e39edf9874ec651ecbdeee5c1819bb1535
+  differences:
+    roles:
+      projected: [arm, camera]
+      peer: [arm, support, camera]
+      issue: ISSUE-22
+    slots:
+      projected:
+      - [target_identity, false]
+      - [motion_envelope, true]
+      - [posture_balance, true]
+      - [contact_force_envelope, true]
+      - [people_workspace, true]
+      - [progress_duration, true]
+      peer:
+      - [target_identity, false]
+      - [motion_envelope, true]
+      - [posture_balance, true]
+      - [people_workspace, true]
+      - [progress_duration, true]
+      issue: ISSUE-21
+      related_issue: ISSUE-22
+    resources[support]:
+      projected: null
+      peer: {role: support, access: MAINTAINED, required: true, kind: SUPPORT}
+      issue: ISSUE-22
+stage_for_next_use:
+  sha256: b782e9b5ce6fba3ff66c12ff7cdd98c77ebc9f885614214a51520d9964bfe0ac
+  differences:
+    roles:
+      projected: [arm, hand, camera]
+      peer: [arm, hand, support, camera]
+      issue: ISSUE-22
+    resources[support]:
+      projected: null
+      peer: {role: support, access: MAINTAINED, required: true, kind: SUPPORT}
+      issue: ISSUE-22
+release_to_support:
+  sha256: 6ac6b3dbd626c08f569436407b0d276b9c2c6c6b3a91053122b5bfb871db21d0
+  differences:
+    roles:
+      projected: [hand, arm, camera]
+      peer: [arm, hand, support, camera]
+      issue: ISSUE-23
+    arm.required: {projected: false, peer: true, issue: ISSUE-23}
+    resources[support]:
+      projected: null
+      peer: {role: support, access: MAINTAINED, required: true, kind: SUPPORT}
+      issue: ISSUE-22

@@ -1,13 +1,14 @@
+import re
 from pathlib import Path
 
-import yaml
-
+from therblig_vla._yaml import load_strict
 from therblig_vla.protocol import load_contracts
 from therblig_vla.semantics import (
     CardSelection,
     parse_body_profile,
     project_card_semantics,
     project_monitoring,
+    project_state_left,
 )
 
 SELECTIONS = {
@@ -65,6 +66,9 @@ def test_example_cards(catalog, contracts_dir):
                         projected=observed["required"],
                     )
                 )
+        exits = [r.to_contract() for r in project_state_left(catalog, sel, body)]
+        if exits != sem["state_left"]:
+            actual.append(dict(card=name, path="state_left", card_value=sem["state_left"], projected=exits))
         preds = [
             p
             for p in sem["preconditions"]
@@ -77,8 +81,11 @@ def test_example_cards(catalog, contracts_dir):
             if p["id"] == "generic/contact_evidence_available@2" and p["args"][1] and p["args"][2]
         }
         check_monitoring(card, project_monitoring(catalog, sel, body), hands)
-    known = yaml.safe_load(Path(__file__).with_name("known_divergences.yaml").read_bytes())
-    assert [r.pop("issue") for r in known] == ["ISSUE-01"] * 2
+    path = Path(__file__).with_name("known_divergences.yaml")
+    known = load_strict(path.read_text(), source=str(path))
+    assert [r["issue"] for r in known if r["path"] != "state_left"] == ["ISSUE-01"] * 2
+    for row in known:
+        assert re.fullmatch(r"ISSUE-[0-9]+", row.pop("issue"))
     assert sorted(actual, key=lambda r: (r["card"], r["path"])) == sorted(
         known, key=lambda r: (r["card"], r["path"])
     )

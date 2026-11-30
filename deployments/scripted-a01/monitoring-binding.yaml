@@ -1,0 +1,405 @@
+profile_id: scripted-a01
+revision: '1'
+templates:
+  locate_candidates:
+    target_identity:
+      kind_id: generic/target_identity@1
+      bind: target_params / forbidden_targets
+      source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/locate_candidates.json#/monitoring_requirements/needs/0'}
+      resource_roles: [camera]
+      argument_bindings:
+      - {argument: targets, source: TARGET, selector: $.target_id, cardinality: MANY}
+      - {argument: forbidden_targets, source: FORBIDDEN_TARGETS, selector: forbidden_targets, cardinality: MANY}
+      - {argument: destinations, source: TARGET, selector: $.destination_id, cardinality: MANY}
+      evidence_roles: [camera]
+    motion_envelope:
+      kind_id: generic/motion_envelope@1
+      bind: search.viewpoint_motion
+      source: {kind: provider-authored-simulation, ref: Optional camera-only observation for the fixed viewpoint
+          in the A01 scene.}
+      resource_roles: [camera]
+      evidence_roles: [camera]
+      argument_bindings:
+      - {source: CONSTANT, argument: envelope_policy_ref, cardinality: ONE, value: scripted.find.motion_envelope@1}
+    posture_balance:
+      kind_id: generic/posture_balance@1
+      bind: approved.support
+      source: {kind: provider-authored-simulation, ref: Optional camera-only observation for the fixed viewpoint
+          in the A01 scene.}
+      resource_roles: [camera]
+      evidence_roles: [camera]
+      argument_bindings:
+      - {source: CONSTANT, argument: balance_policy_ref, cardinality: ONE, value: scripted.find.posture_balance@1}
+    people_workspace:
+      kind_id: generic/people_workspace@1
+      bind: approved.workspace
+      source: {kind: provider-authored-simulation, ref: Optional camera-only observation for the fixed viewpoint
+          in the A01 scene.}
+      resource_roles: [camera]
+      evidence_roles: [camera]
+      argument_bindings:
+      - {source: CONSTANT, argument: workspace_policy_ref, cardinality: ONE, value: scripted.find.people_workspace@1}
+    progress_duration:
+      kind_id: generic/progress_duration@1
+      bind: phase.deadline
+      source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/locate_candidates.json#/monitoring_requirements/needs/1'}
+      resource_roles: [camera]
+      argument_bindings:
+      - {argument: progress_policy_ref, source: CONSTANT, value: sim.locate_candidates.progress_duration@1, cardinality: ONE}
+      evidence_roles: [invocation]
+  move_unloaded:
+    target_identity:
+      kind_id: generic/target_identity@1
+      bind: target_params / forbidden_targets
+      source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/move_unloaded.json#/monitoring_requirements/needs/0'}
+      resource_roles: [arm]
+      argument_bindings:
+      - {argument: targets, source: TARGET, selector: $.target_id, cardinality: MANY}
+      - {argument: forbidden_targets, source: FORBIDDEN_TARGETS, selector: forbidden_targets, cardinality: MANY}
+      - {argument: destinations, source: TARGET, selector: $.destination_id, cardinality: MANY}
+      evidence_roles: [camera]
+    motion_envelope:
+      kind_id: generic/motion_envelope@1
+      bind: approved.motion
+      source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/move_unloaded.json#/monitoring_requirements/needs/1'}
+      on_coverage_loss: SLOW
+      arming_grace_policy_ref: grace.motion_envelope@1
+      resource_roles: [arm]
+      argument_bindings:
+      - {argument: envelope_policy_ref, source: CONSTANT, value: sim.move_unloaded.motion_envelope@1, cardinality: ONE}
+      evidence_roles: [arm]
+    posture_balance:
+      kind_id: generic/posture_balance@1
+      bind: approved.support
+      source:
+        kind: peer-fixture-adaptation
+        ref: policy-harness@5a8ae6c:tests/unit/cards/move_unloaded.json#/monitoring_requirements/needs/2
+        adapted:
+          /resource_roles: The selected card has no support MAINTAINED role (ISSUE-22). Bind the required arm.
+          /evidence_roles: The required arm supplies the evidence because support is absent (ISSUE-22).
+      on_coverage_loss: SLOW
+      arming_grace_policy_ref: grace.posture_balance@1
+      resource_roles: [arm]
+      argument_bindings:
+      - {argument: balance_policy_ref, source: CONSTANT, value: sim.move_unloaded.posture_balance@1, cardinality: ONE}
+      evidence_roles: [arm]
+    people_workspace:
+      kind_id: generic/people_workspace@1
+      bind: approved.workspace
+      source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/move_unloaded.json#/monitoring_requirements/needs/3'}
+      on_coverage_loss: SOFT_HOLD
+      arming_grace_policy_ref: grace.people_workspace@1
+      resource_roles: [arm]
+      argument_bindings:
+      - {argument: workspace_policy_ref, source: CONSTANT, value: sim.move_unloaded.people_workspace@1, cardinality: ONE}
+      evidence_roles: [camera]
+    progress_duration:
+      kind_id: generic/progress_duration@1
+      bind: phase.deadline
+      source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/move_unloaded.json#/monitoring_requirements/needs/4'}
+      on_coverage_loss: SLOW
+      arming_grace_policy_ref: grace.progress_duration@1
+      resource_roles: [arm]
+      argument_bindings:
+      - {argument: progress_policy_ref, source: CONSTANT, value: sim.move_unloaded.progress_duration@1, cardinality: ONE}
+      evidence_roles: [invocation]
+  acquire_object:
+    target_identity:
+      kind_id: generic/target_identity@1
+      bind: target_params / forbidden_targets
+      source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.acquire-object.json#/monitoring_requirements/needs/0'}
+      on_coverage_loss: SOFT_HOLD
+      arming_grace_policy_ref: grace.target_identity@1
+      resource_roles: [arm]
+      argument_bindings:
+      - {argument: targets, source: TARGET, selector: $.target_id, cardinality: MANY}
+      - {argument: forbidden_targets, source: FORBIDDEN_TARGETS, selector: forbidden_targets, cardinality: MANY}
+      evidence_roles: [camera]
+    motion_envelope:
+      kind_id: generic/motion_envelope@1
+      bind: approved.motion
+      source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.acquire-object.json#/monitoring_requirements/needs/1'}
+      on_coverage_loss: SLOW
+      arming_grace_policy_ref: grace.motion_envelope@1
+      resource_roles: [arm]
+      argument_bindings:
+      - {argument: envelope_policy_ref, source: CONSTANT, value: acquire-object.motion_envelope@1, cardinality: ONE}
+      evidence_roles: [arm]
+    posture_balance:
+      kind_id: generic/posture_balance@1
+      bind: approved.support
+      source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.acquire-object.json#/monitoring_requirements/needs/2'}
+      on_coverage_loss: SLOW
+      arming_grace_policy_ref: grace.posture_balance@1
+      resource_roles: [arm]
+      argument_bindings:
+      - {argument: balance_policy_ref, source: CONSTANT, value: acquire-object.posture_balance@1, cardinality: ONE}
+      evidence_roles: [arm]
+    contact_force_envelope:
+      kind_id: generic/contact_force_envelope@1
+      bind: hand.closure_position_and_axial_load
+      source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.acquire-object.json#/monitoring_requirements/needs/3'}
+      on_coverage_loss: SOFT_HOLD
+      arming_grace_policy_ref: grace.contact_force_envelope@1
+      resource_roles: [hand]
+      argument_bindings:
+      - {argument: threshold_policy_ref, source: CONSTANT, value: acquire-object.contact_force_envelope@1, cardinality: ONE}
+      - {argument: evidence_mode, source: CONSTANT, value: RAW_COUNT_RELATIVE, cardinality: ONE}
+      - argument: channel_ids
+        source: CONSTANT
+        value: [index]
+        cardinality: MANY
+      evidence_roles: [hand]
+    people_workspace:
+      kind_id: generic/people_workspace@1
+      bind: approved.workspace
+      source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.acquire-object.json#/monitoring_requirements/needs/4'}
+      on_coverage_loss: SOFT_HOLD
+      arming_grace_policy_ref: grace.people_workspace@1
+      resource_roles: [arm]
+      argument_bindings:
+      - {argument: workspace_policy_ref, source: CONSTANT, value: acquire-object.people_workspace@1, cardinality: ONE}
+      evidence_roles: [camera]
+    progress_duration:
+      kind_id: generic/progress_duration@1
+      bind: phase.deadline
+      source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.acquire-object.json#/monitoring_requirements/needs/5'}
+      on_coverage_loss: SLOW
+      arming_grace_policy_ref: grace.progress_duration@1
+      resource_roles: [arm]
+      argument_bindings:
+      - {argument: progress_policy_ref, source: CONSTANT, value: acquire-object.progress_duration@1, cardinality: ONE}
+      evidence_roles: [invocation]
+  move_payload:
+    target_identity:
+      kind_id: generic/target_identity@1
+      bind: target_params / forbidden_targets
+      source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.move-payload.json#/monitoring_requirements/needs/0'}
+      on_coverage_loss: SOFT_HOLD
+      arming_grace_policy_ref: grace.target_identity@1
+      resource_roles: [arm]
+      argument_bindings:
+      - {argument: targets, source: TARGET, selector: $.target_id, cardinality: MANY}
+      - {argument: forbidden_targets, source: FORBIDDEN_TARGETS, selector: forbidden_targets, cardinality: MANY}
+      - {argument: destinations, source: TARGET, selector: $.destination_id, cardinality: MANY}
+      evidence_roles: [camera]
+    motion_envelope:
+      kind_id: generic/motion_envelope@1
+      bind: payload.swept_volume
+      source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.move-payload.json#/monitoring_requirements/needs/1'}
+      on_coverage_loss: SLOW
+      arming_grace_policy_ref: grace.motion_envelope@1
+      resource_roles: [arm]
+      argument_bindings:
+      - {argument: envelope_policy_ref, source: CONSTANT, value: move-payload.motion_envelope@1, cardinality: ONE}
+      evidence_roles: [arm]
+    posture_balance:
+      kind_id: generic/posture_balance@1
+      bind: approved.support
+      source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.move-payload.json#/monitoring_requirements/needs/2'}
+      on_coverage_loss: SLOW
+      arming_grace_policy_ref: grace.posture_balance@1
+      resource_roles: [arm, support]
+      argument_bindings:
+      - {argument: balance_policy_ref, source: CONSTANT, value: move-payload.posture_balance@1, cardinality: ONE}
+      evidence_roles: [support]
+    contact_force_envelope:
+      kind_id: generic/contact_force_envelope@1
+      bind: dependent_hand.slip_or_drop
+      source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.move-payload.json#/monitoring_requirements/needs/3'}
+      on_coverage_loss: SOFT_HOLD
+      arming_grace_policy_ref: grace.contact_force_envelope@1
+      resource_roles: [hand]
+      argument_bindings:
+      - {argument: threshold_policy_ref, source: CONSTANT, value: move-payload.contact_force_envelope@1, cardinality: ONE}
+      - {argument: evidence_mode, source: CONSTANT, value: RAW_COUNT_RELATIVE, cardinality: ONE}
+      - argument: channel_ids
+        source: CONSTANT
+        value: [index]
+        cardinality: MANY
+      evidence_roles: [hand]
+    people_workspace:
+      kind_id: generic/people_workspace@1
+      bind: approved.workspace
+      source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.move-payload.json#/monitoring_requirements/needs/4'}
+      on_coverage_loss: SOFT_HOLD
+      arming_grace_policy_ref: grace.people_workspace@1
+      resource_roles: [arm]
+      argument_bindings:
+      - {argument: workspace_policy_ref, source: CONSTANT, value: move-payload.people_workspace@1, cardinality: ONE}
+      evidence_roles: [camera]
+    progress_duration:
+      kind_id: generic/progress_duration@1
+      bind: phase.deadline
+      source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.move-payload.json#/monitoring_requirements/needs/5'}
+      on_coverage_loss: SLOW
+      arming_grace_policy_ref: grace.progress_duration@1
+      resource_roles: [arm]
+      argument_bindings:
+      - {argument: progress_policy_ref, source: CONSTANT, value: move-payload.progress_duration@1, cardinality: ONE}
+      evidence_roles: [invocation]
+  stage_for_next_use:
+    target_identity:
+      kind_id: generic/target_identity@1
+      bind: next_use.support_region
+      source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/stage_for_next_use.json#/monitoring_requirements/needs/0'}
+      on_coverage_loss: SOFT_HOLD
+      arming_grace_policy_ref: grace.target_identity@1
+      resource_roles: [arm]
+      argument_bindings:
+      - {argument: targets, source: TARGET, selector: $.target_id, cardinality: MANY}
+      - {argument: forbidden_targets, source: FORBIDDEN_TARGETS, selector: forbidden_targets, cardinality: MANY}
+      - {argument: destinations, source: TARGET, selector: $.destination_id, cardinality: MANY}
+      evidence_roles: [camera]
+    motion_envelope:
+      kind_id: generic/motion_envelope@1
+      bind: approved.motion
+      source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/stage_for_next_use.json#/monitoring_requirements/needs/1'}
+      on_coverage_loss: SLOW
+      arming_grace_policy_ref: grace.motion_envelope@1
+      resource_roles: [arm]
+      argument_bindings:
+      - {argument: envelope_policy_ref, source: CONSTANT, value: sim.stage_for_next_use.motion_envelope@1, cardinality: ONE}
+      evidence_roles: [arm]
+    posture_balance:
+      kind_id: generic/posture_balance@1
+      bind: approved.support
+      source:
+        kind: peer-fixture-adaptation
+        ref: policy-harness@5a8ae6c:tests/unit/cards/stage_for_next_use.json#/monitoring_requirements/needs/2
+        adapted:
+          /resource_roles: The selected card has no support MAINTAINED role (ISSUE-22). Bind the required arm.
+          /evidence_roles: The required arm supplies the evidence because support is absent (ISSUE-22).
+      on_coverage_loss: SLOW
+      arming_grace_policy_ref: grace.posture_balance@1
+      resource_roles: [arm]
+      argument_bindings:
+      - {argument: balance_policy_ref, source: CONSTANT, value: sim.stage_for_next_use.posture_balance@1, cardinality: ONE}
+      evidence_roles: [arm]
+    contact_force_envelope:
+      kind_id: generic/contact_force_envelope@1
+      bind: bound_hand.contact
+      source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/stage_for_next_use.json#/monitoring_requirements/needs/3'}
+      on_coverage_loss: SOFT_HOLD
+      arming_grace_policy_ref: grace.contact_force_envelope@1
+      resource_roles: [hand]
+      argument_bindings:
+      - {argument: threshold_policy_ref, source: CONSTANT, value: sim.stage_for_next_use.contact_force_envelope@1,
+        cardinality: ONE}
+      - {argument: evidence_mode, source: CONSTANT, value: RAW_COUNT_RELATIVE, cardinality: ONE}
+      - argument: channel_ids
+        source: CONSTANT
+        value: [index]
+        cardinality: MANY
+      evidence_roles: [hand]
+    people_workspace:
+      kind_id: generic/people_workspace@1
+      bind: approved.workspace
+      source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/stage_for_next_use.json#/monitoring_requirements/needs/4'}
+      on_coverage_loss: SOFT_HOLD
+      arming_grace_policy_ref: grace.people_workspace@1
+      resource_roles: [arm]
+      argument_bindings:
+      - {argument: workspace_policy_ref, source: CONSTANT, value: sim.stage_for_next_use.people_workspace@1, cardinality: ONE}
+      evidence_roles: [camera]
+    progress_duration:
+      kind_id: generic/progress_duration@1
+      bind: phase.deadline
+      source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/stage_for_next_use.json#/monitoring_requirements/needs/5'}
+      on_coverage_loss: SLOW
+      arming_grace_policy_ref: grace.progress_duration@1
+      resource_roles: [arm]
+      argument_bindings:
+      - {argument: progress_policy_ref, source: CONSTANT, value: sim.stage_for_next_use.progress_duration@1, cardinality: ONE}
+      evidence_roles: [invocation]
+  release_to_support:
+    target_identity:
+      kind_id: generic/target_identity@1
+      bind: target_params / forbidden_targets
+      source:
+        kind: peer-fixture-adaptation
+        ref: policy-harness@5a8ae6c:tests/unit/cards/release_to_support.json#/monitoring_requirements/needs/0
+        adapted: {/resource_roles: Bind this clause to roles in the selected projection that are available without
+            the optional arm or an extra support claim.}
+      on_coverage_loss: SOFT_HOLD
+      arming_grace_policy_ref: grace.target_identity@1
+      resource_roles: [hand]
+      argument_bindings:
+      - {argument: targets, source: TARGET, selector: $.target_id, cardinality: MANY}
+      - {argument: forbidden_targets, source: FORBIDDEN_TARGETS, selector: forbidden_targets, cardinality: MANY}
+      - {argument: destinations, source: TARGET, selector: $.destination_id, cardinality: MANY}
+      evidence_roles: [camera]
+    motion_envelope:
+      kind_id: generic/motion_envelope@1
+      bind: approved.motion
+      source:
+        kind: peer-fixture-adaptation
+        ref: policy-harness@5a8ae6c:tests/unit/cards/release_to_support.json#/monitoring_requirements/needs/1
+        adapted: {/resource_roles: Bind this clause to roles in the selected projection that are available without
+            the optional arm or an extra support claim., /evidence_roles: Bind this clause to roles in the selected
+            projection that are available without the optional arm or an extra support claim.}
+      on_coverage_loss: SLOW
+      arming_grace_policy_ref: grace.motion_envelope@1
+      resource_roles: [hand]
+      argument_bindings:
+      - {argument: envelope_policy_ref, source: CONSTANT, value: sim.release_to_support.motion_envelope@1, cardinality: ONE}
+      evidence_roles: [hand]
+    posture_balance:
+      kind_id: generic/posture_balance@1
+      bind: approved.support
+      source:
+        kind: peer-fixture-adaptation
+        ref: policy-harness@5a8ae6c:tests/unit/cards/release_to_support.json#/monitoring_requirements/needs/2
+        adapted: {/resource_roles: Bind this clause to roles in the selected projection that are available without
+            the optional arm or an extra support claim., /evidence_roles: Bind this clause to roles in the selected
+            projection that are available without the optional arm or an extra support claim.}
+      on_coverage_loss: SLOW
+      arming_grace_policy_ref: grace.posture_balance@1
+      resource_roles: [hand]
+      argument_bindings:
+      - {argument: balance_policy_ref, source: CONSTANT, value: sim.release_to_support.posture_balance@1, cardinality: ONE}
+      evidence_roles: [hand]
+    contact_force_envelope:
+      kind_id: generic/contact_force_envelope@1
+      bind: support.transfer_and_unloading
+      source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/release_to_support.json#/monitoring_requirements/needs/3'}
+      on_coverage_loss: SOFT_HOLD
+      arming_grace_policy_ref: grace.contact_force_envelope@1
+      resource_roles: [hand]
+      argument_bindings:
+      - {argument: threshold_policy_ref, source: CONSTANT, value: sim.release_to_support.contact_force_envelope@1,
+        cardinality: ONE}
+      - {argument: evidence_mode, source: CONSTANT, value: RAW_COUNT_RELATIVE, cardinality: ONE}
+      - argument: channel_ids
+        source: CONSTANT
+        value: [index]
+        cardinality: MANY
+      evidence_roles: [hand]
+    people_workspace:
+      kind_id: generic/people_workspace@1
+      bind: approved.workspace
+      source:
+        kind: peer-fixture-adaptation
+        ref: policy-harness@5a8ae6c:tests/unit/cards/release_to_support.json#/monitoring_requirements/needs/4
+        adapted: {/resource_roles: Bind this clause to roles in the selected projection that are available without
+            the optional arm or an extra support claim.}
+      on_coverage_loss: SOFT_HOLD
+      arming_grace_policy_ref: grace.people_workspace@1
+      resource_roles: [hand]
+      argument_bindings:
+      - {argument: workspace_policy_ref, source: CONSTANT, value: sim.release_to_support.people_workspace@1, cardinality: ONE}
+      evidence_roles: [camera]
+    progress_duration:
+      kind_id: generic/progress_duration@1
+      bind: phase.deadline
+      source:
+        kind: peer-fixture-adaptation
+        ref: policy-harness@5a8ae6c:tests/unit/cards/release_to_support.json#/monitoring_requirements/needs/5
+        adapted: {/resource_roles: Bind this clause to roles in the selected projection that are available without
+            the optional arm or an extra support claim.}
+      on_coverage_loss: SLOW
+      arming_grace_policy_ref: grace.progress_duration@1
+      resource_roles: [hand]
+      argument_bindings:
+      - {argument: progress_policy_ref, source: CONSTANT, value: sim.release_to_support.progress_duration@1, cardinality: ONE}
+      evidence_roles: [invocation]

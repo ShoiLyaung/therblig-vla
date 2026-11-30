@@ -6,10 +6,10 @@ build-backend = "setuptools.build_meta"
 name = "therblig_vla"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["PyYAML>=6", "jsonschema>=4.18"]
+dependencies = ["PyYAML>=6", "jsonschema>=4.18", "referencing", "jsonschema-specifications", "rfc8785>=0.1.4"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8", "ruff>=0.6"]
+dev = ["pytest>=8", "ruff>=0.6", "cryptography"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

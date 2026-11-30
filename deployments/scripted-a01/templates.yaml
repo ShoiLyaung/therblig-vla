@@ -1,0 +1,419 @@
+revision: '1'
+templates:
+  locate_candidates:
+    fields:
+      description:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/locate_candidates.json#/description'}
+        value: 'Simulation fixture: locate candidates.'
+      parameter_schema:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/locate_candidates.json#/parameter_schema'}
+        value:
+          type: object
+          properties:
+            target_id: {type: string, minLength: 1}
+            destination_id: {type: string, minLength: 1}
+          required: [target_id, destination_id]
+          additionalProperties: false
+      result_schema:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/locate_candidates.json#/result_schema'}
+        value:
+          type: object
+          properties:
+            entity_id: {type: string, minLength: 1}
+          required: []
+          additionalProperties: false
+      limits:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/locate_candidates.json#/limits'}
+        value:
+          max_runtime_ms: 8000
+          start_within_ms: 700
+          safety_profiles: [body.manip]
+      cancellation:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/locate_candidates.json#/cancellation'}
+        value: {strategy: STOP_AND_HOLD, max_quiesce_ms: 1200, fallback_profile: body.protect}
+      body_requirements:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/locate_candidates.json#/body_requirements'}
+        value:
+          resource_kinds: [SENSOR]
+          required_profiles: []
+      interaction:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/locate_candidates.json#/interaction'}
+        value: EXECUTION
+      capability_revision:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/locate_candidates.json#/capability_revision'}
+        value: '1'
+      information:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/locate_candidates.json#/semantics/information'}
+        value:
+        - {kind: POSE, source_role: camera, required: true, max_age_ms: 250}
+        - {kind: VISUAL_SEMANTIC, source_role: camera, required: true, max_age_ms: 250}
+      grounding:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/locate_candidates.json#/semantics/grounding'}
+        value:
+          target_params: [target_id, destination_id]
+          accepted_kinds: [mask_ref, bbox, point_2d, pose_3d]
+      effects:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/locate_candidates.json#/semantics/effects'}
+        value:
+        - predicate:
+            id: simulation/located@1
+            args: [$.target_id]
+          evidence_spec: independent-vision@1
+    preconditions:
+    - {derived: mounted_on}
+    - {derived: contact_evidence}
+  move_unloaded:
+    fields:
+      description:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/move_unloaded.json#/description'}
+        value: 'Simulation fixture: move unloaded.'
+      parameter_schema:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/move_unloaded.json#/parameter_schema'}
+        value:
+          type: object
+          properties:
+            target_id: {type: string, minLength: 1}
+            destination_id: {type: string, minLength: 1}
+          required: [target_id, destination_id]
+          additionalProperties: false
+      result_schema:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/move_unloaded.json#/result_schema'}
+        value:
+          type: object
+          properties:
+            entity_id: {type: string, minLength: 1}
+          required: []
+          additionalProperties: false
+      limits:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/move_unloaded.json#/limits'}
+        value:
+          max_runtime_ms: 8000
+          start_within_ms: 700
+          safety_profiles: [body.manip]
+      cancellation:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/move_unloaded.json#/cancellation'}
+        value: {strategy: STOP_AND_HOLD, max_quiesce_ms: 1200, fallback_profile: body.protect}
+      body_requirements:
+        source:
+          kind: peer-fixture-adaptation
+          ref: policy-harness@5a8ae6c:tests/unit/cards/move_unloaded.json#/body_requirements
+          adapted: {/resource_kinds: Support is an intrinsic guarantee here; this selection has no support binding.}
+        value:
+          resource_kinds: [MANIPULATOR, SENSOR]
+          required_profiles: [support.balance]
+      interaction:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/move_unloaded.json#/interaction'}
+        value: EXECUTION
+      capability_revision:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/move_unloaded.json#/capability_revision'}
+        value: '1'
+      information:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/move_unloaded.json#/semantics/information'}
+        value:
+        - {kind: POSE, source_role: camera, required: true, max_age_ms: 250}
+        - {kind: PROPRIOCEPTION, source_role: arm, required: true, max_age_ms: 250}
+        - {kind: VISUAL_SEMANTIC, source_role: camera, required: true, max_age_ms: 250}
+      grounding:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/move_unloaded.json#/semantics/grounding'}
+        value:
+          target_params: [target_id, destination_id]
+          accepted_kinds: [mask_ref, bbox, point_2d, pose_3d]
+      effects:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/move_unloaded.json#/semantics/effects'}
+        value:
+        - predicate:
+            id: simulation/at_waypoint@1
+            args: [$.target_id]
+          evidence_spec: independent-vision@1
+    preconditions:
+    - {derived: mounted_on}
+    - source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/move_unloaded.json#/semantics/preconditions/0'}
+      value:
+        id: simulation/empty_hand@1
+        args: [$.target_id]
+    - {derived: contact_evidence}
+  acquire_object:
+    fields:
+      description:
+        source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.acquire-object.json#/description'}
+        value: 在指定实例上建立可验证的控制，将手交到本地维持模式。
+      parameter_schema:
+        source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.acquire-object.json#/parameter_schema'}
+        value:
+          type: object
+          properties:
+            target_id: {type: string, minLength: 1}
+          required: [target_id]
+          additionalProperties: false
+      result_schema:
+        source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.acquire-object.json#/result_schema'}
+        value:
+          type: object
+          properties:
+            entity_id: {type: string, minLength: 1}
+          required: []
+          additionalProperties: false
+      limits:
+        source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.acquire-object.json#/limits'}
+        value:
+          max_runtime_ms: 8000
+          start_within_ms: 700
+          safety_profiles: [hand.acquire_slow]
+      cancellation:
+        source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.acquire-object.json#/cancellation'}
+        value: {strategy: STOP_AND_HOLD, max_quiesce_ms: 1200, fallback_profile: body.protect}
+      body_requirements:
+        source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.acquire-object.json#/body_requirements'}
+        value:
+          resource_kinds: [MANIPULATOR, END_EFFECTOR, SENSOR]
+          required_profiles: [hand.acquire_slow, hand.retain]
+      interaction:
+        source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.acquire-object.json#/interaction'}
+        value: EXECUTION
+      capability_revision:
+        source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.acquire-object.json#/capability_revision'}
+        value: '3'
+      information:
+        source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.acquire-object.json#/semantics/information'}
+        value:
+        - {kind: VISUAL_SEMANTIC, source_role: camera, required: true, max_age_ms: 250}
+        - {kind: POSE, source_role: camera, required: true, max_age_ms: 250}
+        - {kind: PROPRIOCEPTION, source_role: arm, required: true, max_age_ms: 250}
+        - {kind: FORCE_TACTILE, source_role: hand, required: false, max_age_ms: 250}
+        - {kind: TASK_CONTEXT, source_role: invocation, required: true}
+      grounding:
+        source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.acquire-object.json#/semantics/grounding'}
+        value:
+          target_params: [target_id]
+          accepted_kinds: [mask_ref, bbox, point_2d, pose_3d]
+      effects:
+        source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.acquire-object.json#/semantics/effects'}
+        value:
+        - predicate:
+            id: generic/controlled@1
+            args: [$.target_id]
+          evidence_spec: identity-contact-or-visual-relative-motion@1
+    preconditions:
+    - {derived: mounted_on}
+    - source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.acquire-object.json#/semantics/preconditions/1'}
+      value:
+        id: generic/identified@1
+        args: [$.target_id]
+    - source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.acquire-object.json#/semantics/preconditions/2'}
+      value:
+        id: generic/reachable@1
+        args: [$.target_id]
+    - {derived: contact_evidence}
+  move_payload:
+    fields:
+      description:
+        source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.move-payload.json#/description'}
+        value: 将已受控的物体送入目标区域，手部由本地控制器维持。
+      parameter_schema:
+        source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.move-payload.json#/parameter_schema'}
+        value:
+          type: object
+          properties:
+            target_id: {type: string, minLength: 1}
+            destination_id: {type: string, minLength: 1}
+          required: [target_id, destination_id]
+          additionalProperties: false
+      result_schema:
+        source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.move-payload.json#/result_schema'}
+        value:
+          type: object
+          properties:
+            entity_id: {type: string, minLength: 1}
+          required: []
+          additionalProperties: false
+      limits:
+        source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.move-payload.json#/limits'}
+        value:
+          max_runtime_ms: 8000
+          start_within_ms: 700
+          safety_profiles: [body.manip]
+      cancellation:
+        source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.move-payload.json#/cancellation'}
+        value: {strategy: STOP_AND_HOLD, max_quiesce_ms: 1200, fallback_profile: body.protect}
+      body_requirements:
+        source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.move-payload.json#/body_requirements'}
+        value:
+          resource_kinds: [MANIPULATOR, END_EFFECTOR, SUPPORT, SENSOR]
+          required_profiles: [hand.retain, support.balance]
+      interaction:
+        source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.move-payload.json#/interaction'}
+        value: EXECUTION
+      capability_revision:
+        source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.move-payload.json#/capability_revision'}
+        value: '3'
+      information:
+        source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.move-payload.json#/semantics/information'}
+        value:
+        - {kind: POSE, source_role: camera, required: true, max_age_ms: 250}
+        - {kind: PROPRIOCEPTION, source_role: arm, required: true, max_age_ms: 250}
+        - {kind: VISUAL_SEMANTIC, source_role: camera, required: true, max_age_ms: 250}
+        - {kind: FORCE_TACTILE, source_role: hand, required: false, max_age_ms: 250}
+      grounding:
+        source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.move-payload.json#/semantics/grounding'}
+        value:
+          target_params: [target_id, destination_id]
+          accepted_kinds: [mask_ref, bbox, point_2d, pose_3d]
+      effects:
+        source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.move-payload.json#/semantics/effects'}
+        value:
+        - predicate:
+            id: generic/in_region@1
+            args: [$.target_id, $.destination_id]
+          evidence_spec: identity-and-pose@1
+    preconditions:
+    - {derived: mounted_on}
+    - source: {kind: public-example-transcription, ref: 'contracts-v1.0-alpha:examples/capability.move-payload.json#/semantics/preconditions/1'}
+      value:
+        id: generic/retention_valid@1
+        args: [$.target_id]
+    - {derived: contact_evidence}
+  stage_for_next_use:
+    fields:
+      description:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/stage_for_next_use.json#/description'}
+        value: 'Simulation fixture: stage for next use.'
+      parameter_schema:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/stage_for_next_use.json#/parameter_schema'}
+        value:
+          type: object
+          properties:
+            target_id: {type: string, minLength: 1}
+            destination_id: {type: string, minLength: 1}
+          required: [target_id, destination_id]
+          additionalProperties: false
+      result_schema:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/stage_for_next_use.json#/result_schema'}
+        value:
+          type: object
+          properties:
+            entity_id: {type: string, minLength: 1}
+          required: []
+          additionalProperties: false
+      limits:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/stage_for_next_use.json#/limits'}
+        value:
+          max_runtime_ms: 8000
+          start_within_ms: 700
+          safety_profiles: [body.manip]
+      cancellation:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/stage_for_next_use.json#/cancellation'}
+        value: {strategy: STOP_AND_HOLD, max_quiesce_ms: 1200, fallback_profile: body.protect}
+      body_requirements:
+        source:
+          kind: peer-fixture-adaptation
+          ref: policy-harness@5a8ae6c:tests/unit/cards/stage_for_next_use.json#/body_requirements
+          adapted: {/resource_kinds: Support is an intrinsic guarantee here; this selection has no support binding.}
+        value:
+          resource_kinds: [MANIPULATOR, END_EFFECTOR, SENSOR]
+          required_profiles: [hand.retain, support.balance]
+      interaction:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/stage_for_next_use.json#/interaction'}
+        value: EXECUTION
+      capability_revision:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/stage_for_next_use.json#/capability_revision'}
+        value: '1'
+      information:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/stage_for_next_use.json#/semantics/information'}
+        value:
+        - {kind: POSE, source_role: camera, required: true, max_age_ms: 250}
+        - {kind: PROPRIOCEPTION, source_role: arm, required: true, max_age_ms: 250}
+        - {kind: VISUAL_SEMANTIC, source_role: camera, required: true, max_age_ms: 250}
+        - {kind: FORCE_TACTILE, source_role: hand, required: false, max_age_ms: 250}
+      grounding:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/stage_for_next_use.json#/semantics/grounding'}
+        value:
+          target_params: [target_id, destination_id]
+          accepted_kinds: [mask_ref, bbox, point_2d, pose_3d]
+      effects:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/stage_for_next_use.json#/semantics/effects'}
+        value:
+        - predicate:
+            id: simulation/aligned_with_support@1
+            args: [$.target_id]
+          evidence_spec: independent-vision@1
+    preconditions:
+    - {derived: mounted_on}
+    - source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/stage_for_next_use.json#/semantics/preconditions/1'}
+      value:
+        id: generic/retention_valid@1
+        args: [$.target_id]
+    - {derived: contact_evidence}
+  release_to_support:
+    fields:
+      description:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/release_to_support.json#/description'}
+        value: 'Simulation fixture: release to support.'
+      parameter_schema:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/release_to_support.json#/parameter_schema'}
+        value:
+          type: object
+          properties:
+            target_id: {type: string, minLength: 1}
+            destination_id: {type: string, minLength: 1}
+          required: [target_id, destination_id]
+          additionalProperties: false
+      result_schema:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/release_to_support.json#/result_schema'}
+        value:
+          type: object
+          properties:
+            entity_id: {type: string, minLength: 1}
+          required: []
+          additionalProperties: false
+      limits:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/release_to_support.json#/limits'}
+        value:
+          max_runtime_ms: 8000
+          start_within_ms: 700
+          safety_profiles: [body.manip]
+      cancellation:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/release_to_support.json#/cancellation'}
+        value: {strategy: STOP_AND_HOLD, max_quiesce_ms: 1200, fallback_profile: body.protect}
+      body_requirements:
+        source:
+          kind: peer-fixture-adaptation
+          ref: policy-harness@5a8ae6c:tests/unit/cards/release_to_support.json#/body_requirements
+          adapted: {/resource_kinds: Support is an intrinsic guarantee here; this selection has no support binding.}
+        value:
+          resource_kinds: [MANIPULATOR, END_EFFECTOR, SENSOR]
+          required_profiles: [hand.retain, support.balance]
+      interaction:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/release_to_support.json#/interaction'}
+        value: EXECUTION
+      capability_revision:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/release_to_support.json#/capability_revision'}
+        value: '1'
+      information:
+        source:
+          kind: peer-fixture-adaptation
+          ref: policy-harness@5a8ae6c:tests/unit/cards/release_to_support.json#/semantics/information
+          adapted: {/1/required: The withdraw arm is optional on this card.}
+        value:
+        - {kind: POSE, source_role: camera, required: true, max_age_ms: 250}
+        - {kind: PROPRIOCEPTION, source_role: arm, required: false, max_age_ms: 250}
+        - {kind: VISUAL_SEMANTIC, source_role: camera, required: true, max_age_ms: 250}
+        - {kind: FORCE_TACTILE, source_role: hand, required: false, max_age_ms: 250}
+      grounding:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/release_to_support.json#/semantics/grounding'}
+        value:
+          target_params: [target_id, destination_id]
+          accepted_kinds: [mask_ref, bbox, point_2d, pose_3d]
+      effects:
+        source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/release_to_support.json#/semantics/effects'}
+        value:
+        - predicate:
+            id: simulation/supported_and_released@1
+            args: [$.target_id]
+          evidence_spec: independent-vision@1
+    preconditions:
+    - {derived: mounted_on}
+    - source: {kind: peer-fixture-adaptation, ref: 'policy-harness@5a8ae6c:tests/unit/cards/release_to_support.json#/semantics/preconditions/1'}
+      value:
+        id: generic/retention_valid@1
+        args: [$.target_id]
+    - {derived: contact_evidence}

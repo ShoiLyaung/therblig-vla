@@ -1,0 +1,5 @@
+- issue: ISSUE-21
+  template: move_unloaded
+  slot: contact_force_envelope
+  bind: empty_hand.unexpected_contact
+  missing_role: END_EFFECTOR publishing generic/contact_evidence_available@2

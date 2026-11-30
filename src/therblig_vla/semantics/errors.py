@@ -50,3 +50,11 @@ class CompositionError(CatalogError):
 
 class BodyProfileMismatchError(CatalogError):
     pass
+
+
+class StateLeftGapError(CatalogError):
+    pass
+
+
+class StateLeftConflictError(CatalogError):
+    pass

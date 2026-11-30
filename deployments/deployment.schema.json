@@ -1,0 +1,373 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "manifest": {
+      "type": "object",
+      "properties": {
+        "provider_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "namespace": {
+          "type": "string",
+          "minLength": 1
+        },
+        "policy_version": {
+          "type": "string",
+          "minLength": 1
+        },
+        "catalog_revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "body_profile": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "selections": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/selection"
+          }
+        }
+      },
+      "required": [
+        "provider_id",
+        "namespace",
+        "policy_version",
+        "catalog_revision",
+        "body_profile",
+        "profile_id",
+        "revision",
+        "source",
+        "selections"
+      ],
+      "additionalProperties": false
+    },
+    "templates": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "templates": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "$ref": "#/$defs/template"
+          }
+        }
+      },
+      "required": [
+        "revision",
+        "templates"
+      ],
+      "additionalProperties": false
+    },
+    "bindings": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "string",
+          "minLength": 1
+        },
+        "profile_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "templates": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/slot"
+            }
+          }
+        }
+      },
+      "required": [
+        "revision",
+        "profile_id",
+        "templates"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "manifest",
+    "templates",
+    "bindings"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "source": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "enum": [
+            "provider-authored-simulation",
+            "public-example-transcription",
+            "peer-fixture-adaptation"
+          ]
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 1
+        },
+        "adapted": {
+          "type": "object",
+          "minProperties": 1,
+          "propertyNames": {
+            "pattern": "^/"
+          },
+          "additionalProperties": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "kind",
+        "ref"
+      ],
+      "additionalProperties": false,
+      "if": {
+        "required": [
+          "adapted"
+        ]
+      },
+      "then": {
+        "properties": {
+          "kind": {
+            "const": "peer-fixture-adaptation"
+          }
+        }
+      }
+    },
+    "field": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "value": {}
+      },
+      "required": [
+        "source",
+        "value"
+      ],
+      "additionalProperties": false
+    },
+    "selection": {
+      "type": "object",
+      "properties": {
+        "composition": {
+          "enum": [
+            "ATOMIC",
+            "PROVIDER_COMPOSITE",
+            "EXPANDABLE"
+          ]
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "composition",
+        "features"
+      ],
+      "additionalProperties": false
+    },
+    "template": {
+      "type": "object",
+      "properties": {
+        "fields": {
+          "type": "object",
+          "properties": {
+            "description": {
+              "$ref": "#/$defs/field"
+            },
+            "parameter_schema": {
+              "$ref": "#/$defs/field"
+            },
+            "result_schema": {
+              "$ref": "#/$defs/field"
+            },
+            "limits": {
+              "$ref": "#/$defs/field"
+            },
+            "cancellation": {
+              "$ref": "#/$defs/field"
+            },
+            "body_requirements": {
+              "$ref": "#/$defs/field"
+            },
+            "interaction": {
+              "$ref": "#/$defs/field"
+            },
+            "capability_revision": {
+              "$ref": "#/$defs/field"
+            },
+            "information": {
+              "$ref": "#/$defs/field"
+            },
+            "grounding": {
+              "$ref": "#/$defs/field"
+            },
+            "effects": {
+              "$ref": "#/$defs/field"
+            }
+          },
+          "required": [
+            "description",
+            "parameter_schema",
+            "result_schema",
+            "limits",
+            "cancellation",
+            "body_requirements",
+            "interaction",
+            "capability_revision",
+            "information",
+            "grounding",
+            "effects"
+          ],
+          "additionalProperties": false
+        },
+        "preconditions": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/field"
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "derived": {
+                    "enum": [
+                      "mounted_on",
+                      "contact_evidence"
+                    ]
+                  }
+                },
+                "required": [
+                  "derived"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "fields",
+        "preconditions"
+      ],
+      "additionalProperties": false
+    },
+    "slot": {
+      "type": "object",
+      "properties": {
+        "kind_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "bind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "$ref": "#/$defs/source"
+        },
+        "resource_roles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "evidence_roles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "uniqueItems": true
+        },
+        "argument_bindings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "argument": {
+                "type": "string",
+                "minLength": 1
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "selector": {
+                "type": "string",
+                "minLength": 1
+              },
+              "value": {},
+              "cardinality": {
+                "enum": [
+                  "ONE",
+                  "MANY"
+                ]
+              }
+            },
+            "required": [
+              "argument",
+              "source",
+              "cardinality"
+            ],
+            "additionalProperties": false
+          },
+          "uniqueItems": true
+        },
+        "on_coverage_loss": {
+          "type": "string",
+          "minLength": 1
+        },
+        "arming_grace_policy_ref": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "kind_id",
+        "bind",
+        "source",
+        "resource_roles",
+        "evidence_roles",
+        "argument_bindings"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

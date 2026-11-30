@@ -10,6 +10,8 @@ from .errors import (
     FeatureChoiceError,
     SideAsymmetryError,
     SideRequiredError,
+    StateLeftConflictError,
+    StateLeftGapError,
     TrackConflictError,
     UnknownCodeError,
     UnknownFeatureError,
@@ -20,6 +22,7 @@ from .masks import ActionMask, BoundVariant, TrackAssignment, bind_invocation, s
 from .model import Access, Catalog, Composition, Row, Side, TrackRule, TrainMask
 from .monitoring import MonitoringNeed, MonitoringProjection, project_monitoring
 from .s0_modes import ModeClass, S0ModeEntry, project_s0_modes
+from .state_left import StateLeftEntry, project_state_left
 from .variants import CardSelection, InvocationBinding, TemplateView, resolve_template
 
 __all__ = [
@@ -47,6 +50,9 @@ __all__ = [
     "Side",
     "SideAsymmetryError",
     "SideRequiredError",
+    "StateLeftConflictError",
+    "StateLeftEntry",
+    "StateLeftGapError",
     "TemplateView",
     "ToolsetEntry",
     "TrackAssignment",
@@ -63,6 +69,7 @@ __all__ = [
     "project_card_semantics",
     "project_monitoring",
     "project_s0_modes",
+    "project_state_left",
     "project_toolset",
     "resolve_template",
     "summarize_tracks",
