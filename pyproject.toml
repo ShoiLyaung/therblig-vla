@@ -25,6 +25,7 @@ line-length = 110
 select = ["E","F","W","I","B","UP","SIM","RUF","PT"]
 
 [tool.pytest.ini_options]
+markers = ["e2e: exercise the scripted provider with the pinned harness-core checkout"]
 testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = "-ra --strict-markers --strict-config --import-mode=importlib"

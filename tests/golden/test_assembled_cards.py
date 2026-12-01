@@ -166,7 +166,7 @@ def test_optional_policy_and_slot_coverage(catalog, card_body, deployment, valid
             assemble_card(catalog, card_body, sel, replace(deployment, bindings=bindings), validators)
 
 
-def test_required_binding_sources_for_current_peer(publication):
+def test_required_binding_sources_for_scripted_provider(publication):
     for assembled in publication.cards:
         for need in assembled.card["monitoring_requirements"]["needs"]:
             if need["required"]:
@@ -174,7 +174,7 @@ def test_required_binding_sources_for_current_peer(publication):
                     "CONSTANT",
                     "TARGET",
                     "FORBIDDEN_TARGETS",
-                }, "ISSUE-25: sources supported by this peer revision"
+                }, "binding sources supported by the scripted provider"
 
 
 @pytest.mark.parametrize(
