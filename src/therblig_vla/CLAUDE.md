@@ -4,7 +4,7 @@
 
 ## 现状
 
-本包版本为 `0.1.0`。第一阶段已实现 `semantics/` 的目录加载与四类离线投影，以及 `protocol/` 的 v1 契约读取与锁校验。其余八个子包保留 [S1 设计](../../docs/s1-design.md) 中的接口位置。
+本包版本为 `0.1.0`。目录投影和部署包共同生成脚本能力卡。局部运行时通过内存 S0 执行脚本，分发器和 WSGI 应用提供六个核心操作。
 
 ## 模块职责
 
@@ -17,12 +17,12 @@ S1 设计「组件和端口」表按目录名列出设计职责，下表按名�
 | 子包 | 设计职责 | 输入和输出 | 现状 |
 |---|---|---|---|
 | `semantics/` | 模板与目录投影 | 目录、本体与选择条件 → 卡片语义、分轨、维持状态和监测需求 | 已实现 A–D 投影 |
-| `policies/` | `BaseVLAPolicy` 适配与注册 | 模型版本、动作表示、可用能力和模态 | 空 `__init__.py` |
+| `policies/` | 策略注册与调用会话 | `BasePolicy`、`ScriptedPolicy`、动作块与完成记录 | 按模板和版本执行离线脚本 |
 | `inference/` | 条件编码和动作块解码 | 目标、观察、有效掩码和局部进度 | 空 `__init__.py` |
-| `runtime/` | 执行账本、S0 控制会话、停止和终态回报 | Invocation、grant、控制器处置和 Result | 空 `__init__.py` |
-| `protocol/` | 公共契约读取 | 契约目录、OpenAPI 版本与 SHA-256 锁 | 已实现按需读取和整树校验 |
-| `api/` | HTTP 服务入口 | 能力发现、受理、状态、取消与可选预测 | 空 `__init__.py` |
-| `environments/` | 设备、仿真和 S0 接口适配 | 已授权控制目标、实测状态和本体特性 | 空 `__init__.py` |
+| `runtime/` | 执行账本、取消与终态回报 | Invocation、grant、控制器处置和 Result | SQLite 持久受理与回查，`Runtime.step()` 逐次推进 |
+| `protocol/` | 契约校验与能力发布 | 契约锁、OpenAPI、部署包和目录投影 | RFC 8785 摘要、逐操作校验、卡片装配与发布阻断 |
+| `api/` | 核心执行服务入口 | 健康、能力列表、创建、读取、取消、回查 | `dispatcher.py` 分发原始报文，`wsgi.py` 提供带鉴权的 HTTP 绑定 |
+| `environments/` | S0 端口与确定性假体 | 预留、激活、轴目标、保持令牌与控制器记录 | `InMemoryS0` 实现仲裁，`SceneHook` 在动作块被接受后更新场景 |
 | `datasets/`、`training/`、`evaluation/` | 研究入口 | 离线轨迹、策略训练条件及闭环评估记录 | 均为空 `__init__.py` |
 
 S1 设计中适用于整个包的约束（原文摘录）：
@@ -35,20 +35,22 @@ S1 设计中适用于整个包的约束（原文摘录）：
 
 ## 入口与启动
 
-从本仓根目录运行 `.venv/bin/python -m therblig_vla.protocol.lock --check` 可核对全部 49 个契约文件。Python 调用方用 `protocol.load_contracts()` 读取 schema 和示例。HTTP 服务与训练入口留在后续阶段。
+从本仓根目录运行 `.venv/bin/python -m therblig_vla.protocol.lock --check` 可核对全部 49 个契约文件。Python 调用方用 `protocol.load_contracts()` 读取 schema 和示例。环回 HTTP 用 `api.wsgi.make_wsgi_app(runtime, publication, credential=...)` 装配，配合 `RawTargetRequestHandler` 保留转义路径段。凭据由调用方提供。
+
+环回绑定只从收到的请求头读取 bearer 凭据、幂等键和报文类型。请求体上限 `max_body_bytes` 默认 1 MiB，超限返回 413，提前读到 EOF 返回 400。处理器的套接字空闲超时默认为 5 秒。这些数值和状态码是本地 HTTP 绑定的选择。
 
 ## 对外接口
 
-当前 Python 接口包括 `load_catalog`、`parse_body_profile`、`project_toolset`、`project_card_semantics`、`bind_invocation`、`project_s0_modes`、`project_monitoring`。本体通过参数传入投影函数。以下 HTTP 接口为设计约定，以[协议 v1](../../../policy-harness/docs/protocol-v1.md)为准。
+投影接口包括 `load_catalog`、`parse_body_profile`、`project_toolset`、`project_card_semantics`、`bind_invocation`、`project_s0_modes`、`project_monitoring` 和 `project_state_left`。本体通过参数传入投影函数。HTTP 接口以[协议 v1](../../../policy-harness/docs/protocol-v1.md)为准。
 
-- S2 → S1 API：capability discovery / invocation / cancel / lookup（s1-design.md「数据与命令方向」）。
+- S2 通过 `/v1/health` 与 `/v1/capabilities` 探活和发现，经 `/v1/executions` 创建，按执行 ID 读取或取消。创建回执丢失时，经 `/v1/invocations/{invocation_id}` 回查原执行。
 - s1-design.md 正文中明确出现的 HTTP 端点只有 `POST /v1/executions`。它在预留前拒绝 `PREDICTION` 及 `EXPANDABLE`，并保存拒绝原因（「受理顺序」第 4 步）。
 - 受理顺序、资源角色映射、运行中守卫、取消与终态规则见 s1-design.md「调用和授权」与「分块执行与局部停止」。
 - 已实现且通过适用性验证的能力才进入对外发现列表（s1-design.md「自目录生成」）。
 
 ## 关键依赖与配置
 
-依赖与工具配置见 [pyproject.toml](../../pyproject.toml)。本包要求 Python ≥3.11，运行时使用 PyYAML 和 jsonschema。`load_catalog()` 默认从源码树查找目录，调用方也可显式传入文件路径。下列策略和仿真框架仍为设计候选。
+本包要求 Python ≥3.11。PyYAML 读取目录与部署包，jsonschema、referencing 和 jsonschema-specifications 校验契约，rfc8785 生成规范 JSON 供摘要计算使用。`load_catalog()` 默认从源码树查找目录，调用方也可显式传入文件路径。版本约束与开发工具见 [pyproject.toml](../../pyproject.toml)。
 
 - 策略基线：计划选 openpi π0.5 为基线，Isaac-GR00T N1.7 为备选（s1-design.md「模型适配端口」）。
 - 仿真接口候选为 Isaac Sim 6.2 与 Isaac Lab 3.0（s1-design.md「验收用例」）。
@@ -57,7 +59,7 @@ S1 设计中适用于整个包的约束（原文摘录）：
 
 ## 数据模型
 
-`Catalog`、`Row` 和投影结果使用冻结的数据类。卡片级 `CardSelection` 指定组合形态和特征，调用级 `InvocationBinding` 选择侧别与特征。以下策略适配与动作块结构属于后续设计。
+`Catalog`、`Row` 和投影结果使用冻结的数据类。卡片级 `CardSelection` 指定组合形态和特征，调用级 `InvocationBinding` 选择侧别与特征。脚本策略通过 `PolicyContext` 接收授权，输出 `ActionChunk` 或 `Completion`。以下为学习策略适配端口与动作块的设计草案。
 
 模型适配端口（s1-design.md「模型适配端口」）：
 
@@ -86,12 +88,15 @@ local_chunk (概念字段)
 
 ## 测试与质量
 
-在本仓根目录运行 `.venv/bin/pytest -ra`。单测覆盖严格 YAML、目录不变量、变体与四类投影。跨仓测试读取契约卡片、本体和场景 SIMO 表，逐项核对派生字段与掩码。监测证据角色须取自卡内资源角色，另可引用 `invocation`（见 policy-harness 契约测试）。后续运行时与训练测试可参考：
+在本仓根目录运行 `.venv/bin/pytest -ra`。单测覆盖严格 YAML、目录投影、卡片与报文校验、脚本策略、S0 仲裁，以及 SQLite 受理、取消、重启回查与分发。黄金测试用公共卡片、本体和场景 SIMO 表核对派生字段与掩码。
+
+HTTP 集成测试覆盖六个操作、鉴权、报文边界及账本或控制器不可用。端到端测试在进程内和环回 HTTP 上使用固定修订的 harness-core，核对 A01 保持链、独立 S0 记录、终态篡改与 F01 回执丢失后的对账。两道验收门槛及要求模式命令见[根级验证说明](../../CLAUDE.md#验证)。
+
+后续训练与策略评估可参考：
 
 - s1-design.md「验收用例」的 8 个用例。
 - derivations.md「训练方案和 openpi 掩码位置」：在固定 noise 和有效输入时扰动无效示范通道，比较有效维损失及梯度；测试窗口拼接处终止，以及携带时对手部输出轴的拒绝。
 
-开发环境、Ruff 命令及总仓联合检查见[根级验证说明](../../CLAUDE.md#验证)。
 
 ## 常见问题 (FAQ)
 
@@ -105,10 +110,14 @@ local_chunk (概念字段)
 
 - `__init__.py`
 - `_paths.py`、`_yaml.py`：源码目录定位与严格 YAML 读取。
-- `protocol/contracts.py`、`protocol/lock.py`：契约定位、版本与摘要校验。
+- `protocol/{contracts,lock,canonical,validation,deployment,cards}.py`：契约定位与锁校验、规范 JSON 与摘要、逐操作校验、部署包加载和能力发布。
 - `protocol/contracts_v1.lock.json`：公共契约的标签、提交、版本和文件摘要。
 - `semantics/{model,errors,loader,body,variants}.py`：冻结模型、错误层级、目录加载、本体解析与模板选择。
-- `semantics/{capability,masks,s0_modes,monitoring}.py`：A、B、C、D 的投影实现。
+- `semantics/{capability,masks,s0_modes,monitoring,state_left}.py`：A–D 投影与成功退出后的资源处置。
+- `policies/{base,registry,scripted}.py`：策略接口、注册表与离线脚本会话。
+- `environments/{clock,port,memory}.py`：手工时钟、S0 端口与内存控制器。
+- `runtime/{ids,timing,ledger,runtime}.py`：执行 ID、时间窗口、SQLite 账本与执行推进。
+- `api/{dispatcher,wsgi}.py`：六个核心操作的分发器与 WSGI 绑定。
 - 设计依据：`docs/s1-design.md`、`docs/derivations.md`
 
 ## 变更记录 (Changelog)

@@ -23,6 +23,19 @@ python3.12 -m venv .venv
 
 契约默认从 `../policy-harness/contracts/v1` 读取，也可用 `THERBLIG_VLA_CONTRACTS_DIR` 指定目录。单独检出本仓时可运行单测，依赖缺失兄弟目录的测试会说明跳过原因。显式设置的契约路径无效时，检查报错。
 
+A01 端到端测试使用兄弟仓 main 的 `0ebeaecc4e714e3cccd605c03f56188586841116`。从本仓根目录运行：
+
+```bash
+.venv/bin/pip install -e ../policy-harness/packages/harness-core
+git -C ../policy-harness rev-parse HEAD
+git -C ../policy-harness diff --exit-code contracts-v1.0-alpha HEAD -- contracts/
+THERBLIG_VLA_REQUIRE_E2E=1 .venv/bin/pytest -ra tests/integration tests/e2e
+```
+
+pytest 在报告中列出预期与实际修订、git describe、契约树和导入路径。默认模式下，缺少兄弟仓、场景、安装包或修订不符时跳过 e2e；要求模式下这些情况直接失败。已安装包的导入错误及接口不兼容均报错。
+
+当前门槛是五相子图在进程内与环回 HTTP 下均通过正常执行、终态证据篡改和 F01 创建回执丢失三种用例。S2 直接从 S0 读取独立控制器记录；S1 由夹具显式调用 `Runtime.step()` 推进，GET 与 lookup 只读。完整七相测试仅在实际发布失败与 ISSUE-21 登记精确吻合时跳过。目录与部署包解除 TE 阻断后，最终门槛要求七相用例也在两种传输下通过。
+
 总仓检查使用总仓独立虚拟环境和 Node.js。
 在总仓运行 `python3 tools/checks/run_all.py`，核对目录、训练掩码、D12 用例与公共契约。
 仅验证公共契约时，在总仓执行 `python3 -m pytest policy-harness/tests/contract`。
@@ -40,7 +53,7 @@ python3.12 -m venv .venv
 本仓为 S1 子仓。按 [S1 设计](docs/s1-design.md)，S1 接收结构化子任务，将其转为局部技能，根据观测控制已获授权的轨；S2 授予目标与约束，S0 授予实际写资源并负责最终控制。
 [机读目录](therbligs/catalog.v0.yaml)是动素属性的事实源，[推导](docs/derivations.md)规定它如何投影为 S2 能力发现、训练分轨标签、S0 维持状态与阶段监测需求。
 
-第一阶段提供离线 Python 库。`semantics/` 严格加载目录并实现 A–D 四类投影，`protocol/` 校验公共契约版本和文件摘要。策略推理和执行服务仍处于设计阶段。
+当前实现涵盖 A–D 目录投影、脚本能力卡发布、S0 内存控制器、SQLite 执行账本和六个核心操作的 HTTP 绑定。学习策略的训练与推理仍处于设计阶段。
 
 ## 模块结构图
 
@@ -49,9 +62,10 @@ graph TD
     A["(根) therblig-vla"] --> B["docs"];
     A --> C["therbligs"];
     A --> D["src"];
-    D --> E["therblig_vla（semantics、protocol）"];
+    D --> E["therblig_vla（投影、发布与执行）"];
     A --> F["examples（仅 .gitkeep）"];
-    A --> G["tests（单测、契约与黄金样例）"];
+    A --> G["tests（单测、契约、黄金样例与端到端）"];
+    A --> H["deployments（脚本部署包）"];
 
     click B "#文档导读" "查看文档导读"
     click C "./therbligs/CLAUDE.md" "查看 therbligs 模块文档"
@@ -64,12 +78,14 @@ graph TD
 |---|---|---|---|
 | `docs/` | S1 接口设计、18 个动素的原文边界与系统映射、目录四类投影的推导 | 三份中文设计文档，验收清单均未勾选 | [文档导读](#文档导读) |
 | `therbligs/` | 目录数据、语义边界和模板关联 | `catalog.v0.yaml`（修订 `0.2.0`，本体 `g1-inspire@3`，19 行）与 `catalog.schema.json` | [therbligs/CLAUDE.md](therbligs/CLAUDE.md) |
-| `src/therblig_vla/` | S1 Python 包 | 已实现目录投影与契约读取，其他子包保留骨架 | [包内模块索引](src/therblig_vla/CLAUDE.md) |
+| `src/therblig_vla/` | S1 Python 包 | 目录投影、能力发布、脚本策略和局部执行服务 | [包内模块索引](src/therblig_vla/CLAUDE.md) |
+| `deployments/` | 部署包结构与 A01 脚本配置 | `deployment.schema.json` 校验部署包结构。脚本包的 manifest 固定本体、版本与模板选择，templates 记录冻结字段及来源，monitoring-binding 给出逐项监测绑定 | [结构定义](deployments/deployment.schema.json)、[部署清单](deployments/scripted-a01/manifest.yaml) |
 | `examples/` | 仓库文档未说明 | 仅 `.gitkeep` | 无 |
-| `tests/unit/` | 目录、变体与投影 | 在本仓数据上运行 | [推导](docs/derivations.md) |
+| `tests/unit/` | 目录投影与脚本执行核心 | 覆盖部署与报文校验、脚本策略、S0 仲裁、SQLite 账本、保持交接及 API 分发 | [包内测试说明](src/therblig_vla/CLAUDE.md#测试与质量) |
 | `tests/contract/` | 核对契约锁、版本与路径 | 对照兄弟仓契约树 | [契约锁](src/therblig_vla/protocol/contracts_v1.lock.json) |
 | `scripts/update_contracts_lock.py` | 从指定 tag 的 Git 对象生成契约锁 | `--dry-run` 输出供比较的锁内容 | [更新脚本](scripts/update_contracts_lock.py) |
 | `tests/golden/` | 核对能力卡、场景分轨和资源组合 | 两张卡的相机必需性差异登记为 ISSUE-01 | [差异登记](tests/golden/known_divergences.yaml) |
+| `tests/integration/`、`tests/e2e/` | 环回 HTTP 与真实 harness-core 装配 | 六个操作、A01 保持链与回执丢失对账 | [验证](#验证) |
 
 ## 文档导读
 
