@@ -23,11 +23,11 @@ def umbrella_root(repo_root):
 
 
 @pytest.fixture(scope="session")
-def contracts_dir(repo_root):
+def contracts_dir(request):
     from therblig_vla.protocol import CONTRACTS_DIR_ENV, ContractsNotFoundError, resolve_contracts_dir
 
     try:
-        return resolve_contracts_dir()
+        return resolve_contracts_dir(getattr(request, "param", None))
     except ContractsNotFoundError as exc:
         if CONTRACTS_DIR_ENV in os.environ:
             raise
@@ -221,3 +221,23 @@ def validated_dispatch(runtime, publication):
         return reply, document
 
     return call
+
+
+@pytest.fixture
+def http_endpoint(runtime, publication):
+    from threading import Thread
+    from wsgiref.simple_server import make_server
+
+    from therblig_vla.api.wsgi import RawTargetRequestHandler, make_wsgi_app
+
+    credential = "loopback-test-token"
+    app = make_wsgi_app(runtime, publication, credential=credential)
+    with make_server("127.0.0.1", 0, app, handler_class=RawTargetRequestHandler) as server:
+        thread = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01})
+        thread.start()
+        try:
+            yield f"http://127.0.0.1:{server.server_port}", credential
+        finally:
+            server.shutdown()
+            thread.join(timeout=RawTargetRequestHandler.timeout + 1)
+            assert not thread.is_alive(), "loopback WSGI thread did not stop"
